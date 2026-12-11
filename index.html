@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>퍼핑 주간 보고 매출 통합 운영 대시보드 (v1.3)</title>
+  <title>퍼핑 주간 보고 매출 통합 운영 대시보드 (v1.4)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Pretendard Font -->
@@ -42,7 +42,7 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Global Navigation Bar (PUPPING Dedicated SaaS Operations Style v1.3) -->
+  <!-- Top Global Navigation Bar (PUPPING Dedicated SaaS Operations Style v1.4) -->
   <header class="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
     <!-- Left: Mobile Menu + PUPPING Badge + System Title + Version + Auto-Sync Pill -->
     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -59,7 +59,7 @@
         </div>
         <span class="font-bold text-sm text-slate-900 tracking-tight">퍼핑</span>
         <span class="hidden md:inline font-bold text-sm text-slate-800 tracking-tight">주간 보고 매출 대시보드</span>
-        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">v1.3</span>
+        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">v1.4</span>
       </div>
 
       <!-- Dynamic Live Sync & Auto-Deploy Status Pill -->
@@ -75,7 +75,7 @@
       </label>
     </div>
 
-    <!-- Right: Viewer Mode Controls (Shown by Default) -->
+    <!-- Right: Viewer Mode Controls (Shown by Default when not logged in) -->
     <div id="header-viewer-controls" class="flex items-center gap-2 shrink-0">
       <button onclick="copyReportTableImage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -218,7 +218,7 @@
           ● 실시간 동기화 준비 완료
         </div>
         <div id="deploy-timestamp-note" class="text-[10px] text-slate-400 text-center">
-          최종 반영: 2026-12-11 12:42
+          최종 반영: 2026-12-11 12:48
         </div>
       </div>
     </aside>
@@ -281,10 +281,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-100">
             <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-            무인 자동 배포 모드 활성
+            관리자 로그인 유지됨 · 무인 자동 배포 활성
           </span>
           <span class="text-xs text-slate-600">
-            엑셀 업로드·수기 입력·저장 시 <strong>별도 배포 버튼 클릭 없이</strong> 조회자 화면 및 GitHub 저장소(<code>eclee7299/pupping-weekly-sales</code>)에 자동 반영됩니다.
+            페이지를 새로고침(F5)해도 <strong>[로그아웃]</strong> 전까지 관리자 세션이 유지되며, 수정 시 GitHub 저장소(<code>eclee7299/pupping-weekly-sales</code>)에 자동 반영됩니다.
           </span>
         </div>
 
@@ -758,7 +758,7 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
           />
           <p id="admin-login-error" class="hidden mt-1.5 text-xs font-semibold text-rose-600">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
-          <p class="mt-2 text-[11px] text-slate-500">로그인 시 클라우드 및 코드에 암호화 저장된 GitHub 토큰·저장소 설정이 자동으로 복호화되며, 매출 수정 시 자동 배포가 활성화됩니다.</p>
+          <p class="mt-2 text-[11px] text-slate-500">한 번 로그인하면 페이지를 새로고침(F5)하거나 재접속해도 <strong>[로그아웃]</strong> 버튼을 누르기 전까지 관리자 권한이 영구 유지됩니다.</p>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
@@ -788,7 +788,7 @@
       </div>
 
       <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-        <!-- Section A: Direct HTML Code Paste-and-Deploy (Requirement 2) -->
+        <!-- Section A: Direct HTML Code Paste-and-Deploy -->
         <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/30 p-5 space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -798,7 +798,6 @@
             </div>
           </div>
 
-          <!-- Toolbar buttons above textarea -->
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="pasteHtmlFromClipboard('deploy-paste-textarea')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-2xs transition cursor-pointer">
               <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -856,7 +855,7 @@
             <div>
               <h4 class="text-sm font-bold text-slate-900">현재 매출 데이터 수동 동기화 (자동 배포 보조)</h4>
               <p id="deploy-payload-summary" class="text-xs text-slate-500 mt-0.5">
-                • 활성 주차: 2026년 12월 2주 / 총 1개 주차 데이터 + 암호화 설정 연동됨
+                • 활성 주차: 2026년 12월 2주 / 총 1개 주차 데이터 + 암호화 저장소 설정 연동됨
               </p>
             </div>
             <button onclick="closeGithubDeployModal(); openSettingsModal();" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
@@ -872,7 +871,7 @@
 
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
             <input id="deploy-commit-msg" type="text" value="chore: 주간보고 매출 데이터 자동 업데이트" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500" placeholder="커밋 메시지 입력" />
-            <button id="btn-push-github" onclick="pushToGithubRepository(false)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer shrink-0">
+            <button id="btn-push-github" onclick="pushToGithubRepository()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer shrink-0">
               <span>지금 수동으로 재동기화</span>
             </button>
           </div>
@@ -901,7 +900,7 @@
       </div>
 
       <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto text-xs">
-        <!-- Direct HTML Code Paste-and-Deploy Section inside Settings (Requirement 2) -->
+        <!-- Direct HTML Code Paste-and-Deploy Section inside Settings -->
         <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/30 p-5 space-y-3.5">
           <div>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">원클릭 코드 배포</span>
@@ -1120,15 +1119,15 @@
     // =========================================================================
     // === EMBEDDED_APP_CONFIG_START ===
     const EMBEDDED_APP_CONFIG = {
-      owner: "eclee7299",
-      repo: "pupping-weekly-sales",
-      branch: "main",
-      path: "index.html",
-      adminDisplayName: "관리자 : 이커머스 이은채",
-      passwordHash: "9c534905cf0441d2d565b54bb82cca487759f7a483146840664c55a332f0b6af",
-      encryptedToken: "LqoPLmdz3YQbdcua96A4vgMlxplY11fd9dhArH27s5KEI9pJYp7hjl0DOmYQThaQj1NqXKmNFyxxLsOSW8IE34z81/gAy8FFbYKBRbgt01WB7kNXQnIUCo+KlE92",
-      autoDeployOnSave: true
-    };
+  "owner": "eclee7299",
+  "repo": "pupping-weekly-sales",
+  "branch": "main",
+  "path": "index.html",
+  "adminDisplayName": "관리자 : 이커머스 이은채",
+  "passwordHash": "9c534905cf0441d2d565b54bb82cca487759f7a483146840664c55a332f0b6af",
+  "encryptedToken": "LqoPLmdz3YQbdcua96A4vgMlxplY11fd9dhArH27s5KEI9pJYp7hjl0DOmYQThaQj1NqXKmNFyxxLsOSW8IE34z81/gAy8FFbYKBRbgt01WB7kNXQnIUCo+KlE92",
+  "autoDeployOnSave": true
+};
     // === EMBEDDED_APP_CONFIG_END ===
 
     const CLIENT_GROUP_MAP = {
@@ -1190,55 +1189,404 @@
 
     // === EMBEDDED_SALES_DATA_START ===
     const EMBEDDED_SALES_DATA = {
-      deployedAt: "2026-12-11 12:42:00",
-      updatedAtMs: 1796960520000,
-      activeRecordId: "week_2026_12_2",
-      records: [
+  "deployedAt": "2026-12-11 12:53",
+  "updatedAtMs": 1796961220286,
+  "activeRecordId": "2026년_12월_2주_12_7_12_11",
+  "records": [
+    {
+      "id": "2026년_12월_2주_12_7_12_11",
+      "weekName": "2026년 12월 2주",
+      "weekRange": "12/7 ~ 12/11",
+      "monthLabel": "2026년 12월",
+      "smartstoreRawWeek": 40772792,
+      "smartstoreRawMonth": 71163301,
+      "shoppingLiveWeek": 0,
+      "shoppingLiveMonth": 0,
+      "c4": null,
+      "d4": null,
+      "targets": {
+        "live": 34000000,
+        "smartstore": 280000000,
+        "mall": 8000000,
+        "coupang": 75000000,
+        "direct": 21000000,
+        "offline": 2000000
+      },
+      "clients": [
         {
-          id: "week_2026_12_2",
-          weekName: "2026년 12월 2주",
-          weekRange: "12/7 ~ 12/11",
-          monthLabel: "2026년 12월",
-          smartstoreRawWeek: 40772792,
-          smartstoreRawMonth: 71163301,
-          shoppingLiveWeek: 0,
-          shoppingLiveMonth: 0,
-          c4: null,
-          d4: null,
-          targets: {
-            live: 34000000,
-            smartstore: 280000000,
-            mall: 8000000,
-            coupang: 75000000,
-            direct: 21000000,
-            offline: 2000000
-          },
-          clients: INITIAL_CLIENTS,
-          customGroupMap: CLIENT_GROUP_MAP,
-          summary: {
-            c4: 0, d4: 0,
-            c5: 40772792, d5: 71163301,
-            c6: 1225084, d6: 2820572,
-            c7: 31503157, d7: 31563157,
-            c8: 2135265, d8: 4591839,
-            c9: 94544, d9: 94544,
-            c10: 75730842, d10: 110233413,
-            e10: 420000000, f10: 0.26246050714285716
-          },
-          updatedAt: "2026-12-11 12:42",
-          sortOrder: 20261202
+          "name": "[이지어드민]스마트스토어(PUPPING)",
+          "group": "스마트스토어",
+          "weekly": 40772792,
+          "monthly": 71163301
+        },
+        {
+          "name": "주식회사 포워드벤처스(쿠팡)",
+          "group": "쿠팡",
+          "weekly": 31503157,
+          "monthly": 31563157
+        },
+        {
+          "name": "[이지어드민]카페24",
+          "group": "직판/홈페이지",
+          "weekly": 2135265,
+          "monthly": 4459891
+        },
+        {
+          "name": "[이지어드민]직판(e커머스팀)",
+          "group": "직판/홈페이지",
+          "weekly": 0,
+          "monthly": 131948
+        },
+        {
+          "name": "[이지어드민]CJ몰",
+          "group": "종합몰",
+          "weekly": 709998,
+          "monthly": 940906
+        },
+        {
+          "name": "[이지어드민]GS이숍",
+          "group": "종합몰",
+          "weekly": 170817,
+          "monthly": 648089
+        },
+        {
+          "name": "[이지어드민]무신사글로벌",
+          "group": "종합몰",
+          "weekly": 0,
+          "monthly": 560496
+        },
+        {
+          "name": "[이지어드민]바잇미(수동온라인)",
+          "group": "종합몰",
+          "weekly": 222543,
+          "monthly": 414902
+        },
+        {
+          "name": "[이지어드민]컬리 (퍼핑)#1",
+          "group": "종합몰",
+          "weekly": 81000,
+          "monthly": 166454
+        },
+        {
+          "name": "[이지어드민]펫프렌즈(수동온라인)",
+          "group": "종합몰",
+          "weekly": 0,
+          "monthly": 44545
+        },
+        {
+          "name": "[이지어드민]오늘의집",
+          "group": "종합몰",
+          "weekly": 36272,
+          "monthly": 36272
+        },
+        {
+          "name": "[이지어드민]무신사",
+          "group": "종합몰",
+          "weekly": 4454,
+          "monthly": 8908
+        },
+        {
+          "name": "[이지어드민]선진펫(메일오프라인)",
+          "group": "오프라인(특판/할인점/매장)",
+          "weekly": 94544,
+          "monthly": 94544
+        },
+        {
+          "name": "Vanilla Pup",
+          "group": "삭제",
+          "weekly": 509980,
+          "monthly": 509980
+        },
+        {
+          "name": "PAWS-R-US",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 442450
+        },
+        {
+          "name": "pet pet homies",
+          "group": "삭제",
+          "weekly": 318281,
+          "monthly": 318281
+        },
+        {
+          "name": "[이지어드민]직판(글로벌사업팀)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "[이지어드민]이벤트(샘플/협찬)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "[이지어드민]이벤트(온라인몰사은품)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "이벤트사은품발주(퍼핑)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "주식회사 다명로지스",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
         }
-      ]
-    };
+      ],
+      "customGroupMap": {
+        "[이지어드민]스마트스토어(PUPPING)": "스마트스토어",
+        "주식회사 포워드벤처스(쿠팡)": "쿠팡",
+        "[이지어드민]카페24": "직판/홈페이지",
+        "[이지어드민]직판(e커머스팀)": "직판/홈페이지",
+        "[이지어드민]CJ몰": "종합몰",
+        "[이지어드민]GS이숍": "종합몰",
+        "[이지어드민]무신사": "종합몰",
+        "[이지어드민]무신사글로벌": "종합몰",
+        "[이지어드민]바잇미(수동온라인)": "종합몰",
+        "[이지어드민]오늘의집": "종합몰",
+        "[이지어드민]컬리 (퍼핑)#1": "종합몰",
+        "[이지어드민]펫프렌즈(수동온라인)": "종합몰",
+        "[이지어드민]선진펫(메일오프라인)": "오프라인(특판/할인점/매장)",
+        "Vanilla Pup": "삭제",
+        "PAWS-R-US": "삭제",
+        "pet pet homies": "삭제",
+        "[이지어드민]직판(글로벌사업팀)": "삭제",
+        "[이지어드민]이벤트(샘플/협찬)": "삭제",
+        "[이지어드민]이벤트(온라인몰사은품)": "삭제",
+        "이벤트사은품발주(퍼핑)": "삭제",
+        "주식회사 다명로지스": "삭제"
+      },
+      "summary": {
+        "c4": 0,
+        "d4": 0,
+        "c5": 40772792,
+        "d5": 71163301,
+        "c6": 1225084,
+        "d6": 2820572,
+        "c7": 31503157,
+        "d7": 31563157,
+        "c8": 2135265,
+        "d8": 4591839,
+        "c9": 94544,
+        "d9": 94544,
+        "c10": 75730842,
+        "d10": 110233413,
+        "e10": 420000000,
+        "f10": 0.2624605071428571
+      },
+      "updatedAt": "2026-12-11 12:53",
+      "sortOrder": 20261202
+    },
+    {
+      "id": "week_2026_12_2",
+      "weekName": "2026년 12월 2주",
+      "weekRange": "12/7 ~ 12/11",
+      "monthLabel": "2026년 12월",
+      "smartstoreRawWeek": 40772792,
+      "smartstoreRawMonth": 71163301,
+      "shoppingLiveWeek": 0,
+      "shoppingLiveMonth": 0,
+      "c4": null,
+      "d4": null,
+      "targets": {
+        "live": 34000000,
+        "smartstore": 280000000,
+        "mall": 8000000,
+        "coupang": 75000000,
+        "direct": 21000000,
+        "offline": 2000000
+      },
+      "clients": [
+        {
+          "name": "[이지어드민]스마트스토어(PUPPING)",
+          "group": "스마트스토어",
+          "weekly": 40772792,
+          "monthly": 71163301
+        },
+        {
+          "name": "주식회사 포워드벤처스(쿠팡)",
+          "group": "쿠팡",
+          "weekly": 31503157,
+          "monthly": 31563157
+        },
+        {
+          "name": "[이지어드민]카페24",
+          "group": "직판/홈페이지",
+          "weekly": 2135265,
+          "monthly": 4459891
+        },
+        {
+          "name": "[이지어드민]직판(e커머스팀)",
+          "group": "직판/홈페이지",
+          "weekly": 0,
+          "monthly": 131948
+        },
+        {
+          "name": "[이지어드민]CJ몰",
+          "group": "종합몰",
+          "weekly": 709998,
+          "monthly": 940906
+        },
+        {
+          "name": "[이지어드민]GS이숍",
+          "group": "종합몰",
+          "weekly": 170817,
+          "monthly": 648089
+        },
+        {
+          "name": "[이지어드민]무신사글로벌",
+          "group": "종합몰",
+          "weekly": 0,
+          "monthly": 560496
+        },
+        {
+          "name": "[이지어드민]바잇미(수동온라인)",
+          "group": "종합몰",
+          "weekly": 222543,
+          "monthly": 414902
+        },
+        {
+          "name": "[이지어드민]컬리 (퍼핑)#1",
+          "group": "종합몰",
+          "weekly": 81000,
+          "monthly": 166454
+        },
+        {
+          "name": "[이지어드민]펫프렌즈(수동온라인)",
+          "group": "종합몰",
+          "weekly": 0,
+          "monthly": 44545
+        },
+        {
+          "name": "[이지어드민]오늘의집",
+          "group": "종합몰",
+          "weekly": 36272,
+          "monthly": 36272
+        },
+        {
+          "name": "[이지어드민]무신사",
+          "group": "종합몰",
+          "weekly": 4454,
+          "monthly": 8908
+        },
+        {
+          "name": "[이지어드민]선진펫(메일오프라인)",
+          "group": "오프라인(특판/할인점/매장)",
+          "weekly": 94544,
+          "monthly": 94544
+        },
+        {
+          "name": "Vanilla Pup",
+          "group": "삭제",
+          "weekly": 509980,
+          "monthly": 509980
+        },
+        {
+          "name": "PAWS-R-US",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 442450
+        },
+        {
+          "name": "pet pet homies",
+          "group": "삭제",
+          "weekly": 318281,
+          "monthly": 318281
+        },
+        {
+          "name": "[이지어드민]직판(글로벌사업팀)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "[이지어드민]이벤트(샘플/협찬)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "[이지어드민]이벤트(온라인몰사은품)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "이벤트사은품발주(퍼핑)",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        },
+        {
+          "name": "주식회사 다명로지스",
+          "group": "삭제",
+          "weekly": 0,
+          "monthly": 0
+        }
+      ],
+      "customGroupMap": {
+        "[이지어드민]스마트스토어(PUPPING)": "스마트스토어",
+        "주식회사 포워드벤처스(쿠팡)": "쿠팡",
+        "[이지어드민]카페24": "직판/홈페이지",
+        "[이지어드민]직판(e커머스팀)": "직판/홈페이지",
+        "[이지어드민]CJ몰": "종합몰",
+        "[이지어드민]GS이숍": "종합몰",
+        "[이지어드민]무신사": "종합몰",
+        "[이지어드민]무신사글로벌": "종합몰",
+        "[이지어드민]바잇미(수동온라인)": "종합몰",
+        "[이지어드민]오늘의집": "종합몰",
+        "[이지어드민]컬리 (퍼핑)#1": "종합몰",
+        "[이지어드민]펫프렌즈(수동온라인)": "종합몰",
+        "[이지어드민]선진펫(메일오프라인)": "오프라인(특판/할인점/매장)",
+        "Vanilla Pup": "삭제",
+        "PAWS-R-US": "삭제",
+        "pet pet homies": "삭제",
+        "[이지어드민]직판(글로벌사업팀)": "삭제",
+        "[이지어드민]이벤트(샘플/협찬)": "삭제",
+        "[이지어드민]이벤트(온라인몰사은품)": "삭제",
+        "이벤트사은품발주(퍼핑)": "삭제",
+        "주식회사 다명로지스": "삭제"
+      },
+      "summary": {
+        "c4": 0,
+        "d4": 0,
+        "c5": 40772792,
+        "d5": 71163301,
+        "c6": 1225084,
+        "d6": 2820572,
+        "c7": 31503157,
+        "d7": 31563157,
+        "c8": 2135265,
+        "d8": 4591839,
+        "c9": 94544,
+        "d9": 94544,
+        "c10": 75730842,
+        "d10": 110233413,
+        "e10": 420000000,
+        "f10": 0.2624605071428572
+      },
+      "updatedAt": "2026-12-11 12:42",
+      "sortOrder": 20261202
+    }
+  ]
+};
     // === EMBEDDED_SALES_DATA_END ===
 
-    const STORAGE_KEY_RECORDS = "pupping_weekly_sales_records_v1_3";
-    const STORAGE_KEY_ADMIN_CFG = "pupping_weekly_admin_cfg_v1_3";
-    const STORAGE_KEY_DECRYPTED_TOKEN = "pupping_weekly_decrypted_token_v1_3";
+    const STORAGE_KEY_ADMIN_SESSION = "pupping_admin_session_v1";
+    const STORAGE_KEY_RECORDS = "pupping_weekly_sales_records_v1_4";
+    const STORAGE_KEY_ADMIN_CFG = "pupping_weekly_admin_cfg_v1_4";
 
-    // Application State (Starts strictly in Viewer Mode: isAdmin = false)
+    // Application State
     let state = {
       isAdmin: false,
+      githubToken: "",
       activeView: "overview",
       activeRecordId: EMBEDDED_SALES_DATA.activeRecordId || "week_2026_12_2",
       weekName: "2026년 12월 2주",
@@ -1256,8 +1604,7 @@
     };
 
     let savedWeeks = [];
-    let adminConfig = { ...EMBEDDED_APP_CONFIG };
-    let unlockedGithubToken = "";
+    let activeConfig = { ...EMBEDDED_APP_CONFIG };
     let activeAdminPassword = "";
 
     let autoDeployDebounceTimer = null;
@@ -1278,7 +1625,71 @@
     const appId = typeof __app_id !== "undefined" ? __app_id : "pupping-weekly-sales-ops";
 
     // =========================================================================
-    // 2. WEB CRYPTO SHA-256 & TOKEN ENCRYPTION / DECRYPTION ENGINE
+    // 2. PERSISTENT ADMIN SESSION STORAGE (SURVIVES F5 / PAGE RELOAD)
+    // =========================================================================
+    function readPersistedAdminSession() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY_ADMIN_SESSION);
+      } catch (e) {}
+      if (!raw) {
+        try {
+          raw = sessionStorage.getItem(STORAGE_KEY_ADMIN_SESSION);
+        } catch (e) {}
+      }
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writePersistedAdminSession(pwHash, decryptedToken) {
+      const payload = JSON.stringify({
+        isAdmin: true,
+        pwHash: pwHash || activeConfig.passwordHash,
+        decryptedToken: decryptedToken || state.githubToken || "",
+        loggedInAt: Date.now()
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY_ADMIN_SESSION, payload);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem(STORAGE_KEY_ADMIN_SESSION, payload);
+      } catch (e) {}
+    }
+
+    function clearPersistedAdminSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_ADMIN_SESSION);
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem(STORAGE_KEY_ADMIN_SESSION);
+      } catch (e) {}
+    }
+
+    function restoreAdminSessionBeforeRender() {
+      const session = readPersistedAdminSession();
+      if (
+        session &&
+        session.isAdmin === true &&
+        session.pwHash &&
+        session.pwHash === activeConfig.passwordHash
+      ) {
+        state.isAdmin = true;
+        state.githubToken = session.decryptedToken || "";
+      } else {
+        state.isAdmin = false;
+        state.githubToken = "";
+        if (session) {
+          clearPersistedAdminSession();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. WEB CRYPTO SHA-256 & TOKEN ENCRYPTION / DECRYPTION ENGINE
     // =========================================================================
     async function sha256Hex(message) {
       const msgBuffer = new TextEncoder().encode(message);
@@ -1330,56 +1741,63 @@
     }
 
     // =========================================================================
-    // 3. PERSISTENT CONFIG & REAL-TIME SYNC (FIRESTORE + SALES-DATA.JSON)
+    // 4. PERSISTENT CONFIG & REAL-TIME SYNC (FIRESTORE + SALES-DATA.JSON)
     // =========================================================================
+    function normalizeConfigShape(rawCfg) {
+      const src = rawCfg || {};
+      return {
+        adminLabel: src.adminLabel || (src.adminDisplayName ? src.adminDisplayName.replace(/^관리자\s*:\s*/, "") : "이커머스 이은채"),
+        repoOwner: src.repoOwner || src.owner || "eclee7299",
+        repoName: src.repoName || src.repo || "pupping-weekly-sales",
+        branch: src.branch || "main",
+        filePath: src.filePath || src.path || "index.html",
+        passwordHash: src.passwordHash || EMBEDDED_APP_CONFIG.passwordHash,
+        encryptedToken: src.encryptedToken || EMBEDDED_APP_CONFIG.encryptedToken,
+        autoDeploy: src.autoDeploy !== undefined ? Boolean(src.autoDeploy) : (src.autoDeployOnSave !== undefined ? Boolean(src.autoDeployOnSave) : true)
+      };
+    }
+
     function loadPersistedAdminConfig() {
-      adminConfig = { ...EMBEDDED_APP_CONFIG };
+      activeConfig = normalizeConfigShape(EMBEDDED_APP_CONFIG);
       try {
         const raw = localStorage.getItem(STORAGE_KEY_ADMIN_CFG);
         if (raw) {
           const parsed = JSON.parse(raw);
-          adminConfig = { ...adminConfig, ...parsed };
-        }
-        const cachedTok = localStorage.getItem(STORAGE_KEY_DECRYPTED_TOKEN);
-        if (cachedTok) {
-          unlockedGithubToken = cachedTok;
+          activeConfig = normalizeConfigShape({ ...activeConfig, ...parsed });
         }
       } catch (e) {}
       syncAdminLabelsInUi();
     }
 
     function syncAdminLabelsInUi() {
-      const displayName = adminConfig.adminDisplayName || "관리자 : 이커머스 이은채";
+      const label = activeConfig.adminLabel || "이커머스 이은채";
       const headerBadge = document.getElementById("admin-name-badge");
       const loginName = document.getElementById("login-modal-admin-name");
-      if (headerBadge) headerBadge.textContent = `[${displayName}]`;
-      if (loginName) loginName.textContent = displayName;
+      if (headerBadge) headerBadge.textContent = `[관리자 : ${label}]`;
+      if (loginName) loginName.textContent = `관리자 : ${label}`;
 
       const autoChkTop = document.getElementById("toggle-auto-deploy");
       const autoChkSet = document.getElementById("set-auto-deploy");
-      const isAuto = adminConfig.autoDeployOnSave !== false;
+      const isAuto = activeConfig.autoDeploy !== false;
       if (autoChkTop) autoChkTop.checked = isAuto;
       if (autoChkSet) autoChkSet.checked = isAuto;
     }
 
     async function persistAdminConfigEverywhere() {
       const configPayload = {
-        owner: adminConfig.owner || "eclee7299",
-        repo: adminConfig.repo || "pupping-weekly-sales",
-        branch: adminConfig.branch || "main",
-        path: adminConfig.path || "index.html",
-        adminDisplayName: adminConfig.adminDisplayName || "관리자 : 이커머스 이은채",
-        passwordHash: adminConfig.passwordHash,
-        encryptedToken: adminConfig.encryptedToken,
-        autoDeployOnSave: adminConfig.autoDeployOnSave !== false,
+        adminLabel: activeConfig.adminLabel || "이커머스 이은채",
+        repoOwner: activeConfig.repoOwner || "eclee7299",
+        repoName: activeConfig.repoName || "pupping-weekly-sales",
+        branch: activeConfig.branch || "main",
+        filePath: activeConfig.filePath || "index.html",
+        passwordHash: activeConfig.passwordHash,
+        encryptedToken: activeConfig.encryptedToken,
+        autoDeploy: activeConfig.autoDeploy !== false,
         updatedAt: formatNowTimestamp()
       };
 
       try {
         localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(configPayload));
-        if (unlockedGithubToken) {
-          localStorage.setItem(STORAGE_KEY_DECRYPTED_TOKEN, unlockedGithubToken);
-        }
       } catch (e) {}
 
       if (db && currentUser) {
@@ -1444,13 +1862,13 @@
             async (snap) => {
               if (snap.exists()) {
                 const cloudCfg = snap.data();
-                adminConfig = { ...adminConfig, ...cloudCfg };
+                activeConfig = normalizeConfigShape({ ...activeConfig, ...cloudCfg });
                 try {
-                  localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig));
+                  localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(activeConfig));
                 } catch (e) {}
                 syncAdminLabelsInUi();
               } else {
-                await setDoc(cfgDocRef, { ...adminConfig, updatedAt: formatNowTimestamp() });
+                await setDoc(cfgDocRef, { ...activeConfig, updatedAt: formatNowTimestamp() });
               }
             },
             () => {}
@@ -1501,7 +1919,7 @@
     }
 
     // =========================================================================
-    // 4. BACKGROUND AUTO-DEPLOY ENGINE (REQUIREMENT 1: ZERO-CLICK SYNC)
+    // 5. BACKGROUND AUTO-DEPLOY ENGINE (ZERO-CLICK SYNC)
     // =========================================================================
     function updateTopSyncPill(statusState, timeStr = "") {
       const pill = document.getElementById("badge-role-status");
@@ -1518,7 +1936,7 @@
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 truncate";
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span><span>! 자동 배포 확인 필요 (⚙️ 설정)</span>`;
       } else {
-        const isAutoOn = adminConfig.autoDeployOnSave !== false;
+        const isAutoOn = activeConfig.autoDeploy !== false;
         pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 truncate";
         pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>● 클라우드·GitHub 자동 반영 ${isAutoOn ? "ON" : "OFF"}</span>`;
       }
@@ -1530,7 +1948,7 @@
     }
 
     function toggleAutoDeploySetting(enabled) {
-      adminConfig.autoDeployOnSave = Boolean(enabled);
+      activeConfig.autoDeploy = Boolean(enabled);
       syncAdminLabelsInUi();
       persistAdminConfigEverywhere();
       updateTopSyncPill("idle");
@@ -1545,7 +1963,6 @@
     function scheduleAutoSyncAndDeploy(immediate = false) {
       if (!state.isAdmin) return;
 
-      // 1. Immediately snapshot current state into savedWeeks, localStorage & Firestore
       const snap = createSnapshotOfCurrentState();
       state.activeRecordId = snap.id;
       const idx = savedWeeks.findIndex(w => w.id === snap.id);
@@ -1566,8 +1983,7 @@
         ).catch(() => {});
       }
 
-      // 2. If autoDeployOnSave is enabled & token is unlocked, trigger background GitHub push
-      if (adminConfig.autoDeployOnSave === false || !unlockedGithubToken) {
+      if (activeConfig.autoDeploy === false || !state.githubToken) {
         return;
       }
 
@@ -1581,7 +1997,7 @@
     }
 
     async function runBackgroundGithubAutoPush() {
-      if (!state.isAdmin || adminConfig.autoDeployOnSave === false || !unlockedGithubToken) return;
+      if (!state.isAdmin || activeConfig.autoDeploy === false || !state.githubToken) return;
       if (isBackgroundDeploying) {
         queuedAfterCurrentDeploy = true;
         return;
@@ -1596,9 +2012,8 @@
         const fullHtml = buildDeployableHtmlSource();
         const salesJsonText = JSON.stringify(salesPayload, null, 2);
 
-        // Push both index.html and sales-data.json so both HTML-embedded & static JSON loaders stay 100% synced
         await pushSingleFileToGithub(
-          adminConfig.path || "index.html",
+          activeConfig.filePath || "index.html",
           fullHtml,
           `chore: 주간보고 매출 자동 업데이트 (${state.weekName})`
         );
@@ -1625,10 +2040,10 @@
     }
 
     async function pushSingleFileToGithub(filePath, rawUtf8Content, commitMessage) {
-      const owner = (adminConfig.owner || "eclee7299").trim();
-      const repo = (adminConfig.repo || "pupping-weekly-sales").trim();
-      const branch = (adminConfig.branch || "main").trim();
-      const token = (unlockedGithubToken || "").trim();
+      const owner = (activeConfig.repoOwner || "eclee7299").trim();
+      const repo = (activeConfig.repoName || "pupping-weekly-sales").trim();
+      const branch = (activeConfig.branch || "main").trim();
+      const token = (state.githubToken || "").trim();
 
       if (!owner || !repo || !token) {
         throw new Error("GitHub 저장소 또는 인증 토큰이 설정되지 않았습니다.");
@@ -1680,7 +2095,7 @@
     }
 
     // =========================================================================
-    // 5. DIRECT HTML CODE PASTE-AND-DEPLOY ENGINE (REQUIREMENT 2)
+    // 6. DIRECT HTML CODE PASTE-AND-DEPLOY ENGINE
     // =========================================================================
     async function pasteHtmlFromClipboard(textareaId) {
       const textarea = document.getElementById(textareaId);
@@ -1724,19 +2139,18 @@
     function mergeLiveDataAndConfigIntoHtml(rawHtml) {
       const salesPayload = buildDeployablePayload();
       const configPayload = {
-        owner: adminConfig.owner || "eclee7299",
-        repo: adminConfig.repo || "pupping-weekly-sales",
-        branch: adminConfig.branch || "main",
-        path: adminConfig.path || "index.html",
-        adminDisplayName: adminConfig.adminDisplayName || "관리자 : 이커머스 이은채",
-        passwordHash: adminConfig.passwordHash,
-        encryptedToken: adminConfig.encryptedToken,
-        autoDeployOnSave: adminConfig.autoDeployOnSave !== false
+        adminLabel: activeConfig.adminLabel || "이커머스 이은채",
+        repoOwner: activeConfig.repoOwner || "eclee7299",
+        repoName: activeConfig.repoName || "pupping-weekly-sales",
+        branch: activeConfig.branch || "main",
+        filePath: activeConfig.filePath || "index.html",
+        passwordHash: activeConfig.passwordHash,
+        encryptedToken: activeConfig.encryptedToken,
+        autoDeploy: activeConfig.autoDeploy !== false
       };
 
       let mergedHtml = rawHtml;
 
-      // Replace EMBEDDED_APP_CONFIG block (supports both // === and /* __ markers)
       const cfgMarker1 = /\/\/ === EMBEDDED_APP_CONFIG_START ===[\s\S]*?\/\/ === EMBEDDED_APP_CONFIG_END ===/;
       const cfgMarker2 = /\/\* __EMBEDDED_CONFIG_START__ \*\/[\s\S]*?\/\* __EMBEDDED_CONFIG_END__ \*\//;
       const cfgReplacement = `// === EMBEDDED_APP_CONFIG_START ===\n    const EMBEDDED_APP_CONFIG = ${JSON.stringify(configPayload, null, 2)};\n    // === EMBEDDED_APP_CONFIG_END ===`;
@@ -1747,7 +2161,6 @@
         mergedHtml = mergedHtml.replace(cfgMarker2, cfgReplacement);
       }
 
-      // Replace EMBEDDED_SALES_DATA block (supports both // === and /* __ markers)
       const salesMarker1 = /\/\/ === EMBEDDED_SALES_DATA_START ===[\s\S]*?\/\/ === EMBEDDED_SALES_DATA_END ===/;
       const salesMarker2 = /\/\* __EMBEDDED_SALES_START__ \*\/[\s\S]*?\/\* __EMBEDDED_SALES_END__ \*\//;
       const salesReplacement = `// === EMBEDDED_SALES_DATA_START ===\n    const EMBEDDED_SALES_DATA = ${JSON.stringify(salesPayload, null, 2)};\n    // === EMBEDDED_SALES_DATA_END ===`;
@@ -1776,7 +2189,7 @@
         return;
       }
 
-      if (!unlockedGithubToken) {
+      if (!state.githubToken) {
         statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900";
         statusBox.textContent = "GitHub 인증 토큰이 복호화되지 않았습니다. 아래 설정에서 토큰을 입력하거나 다시 로그인해 주세요.";
         return;
@@ -1794,15 +2207,15 @@
 
         const finalHtmlToPush = shouldMerge ? mergeLiveDataAndConfigIntoHtml(rawCode) : rawCode;
 
-        statusBox.textContent = `2/2. GitHub 저장소(${adminConfig.owner}/${adminConfig.repo})의 ${adminConfig.branch}/${adminConfig.path} 파일로 커밋 푸시하는 중...`;
+        statusBox.textContent = `2/2. GitHub 저장소(${activeConfig.repoOwner}/${activeConfig.repoName})의 ${activeConfig.branch}/${activeConfig.filePath} 파일로 커밋 푸시하는 중...`;
         const commitRes = await pushSingleFileToGithub(
-          adminConfig.path || "index.html",
+          activeConfig.filePath || "index.html",
           finalHtmlToPush,
           `feat: 대시보드 코드 업데이트 배포 (${formatNowTimestamp()})`
         );
 
-        const owner = adminConfig.owner || "eclee7299";
-        const repo = adminConfig.repo || "pupping-weekly-sales";
+        const owner = activeConfig.repoOwner || "eclee7299";
+        const repo = activeConfig.repoName || "pupping-weekly-sales";
         const pagesUrl = `https://${owner}.github.io/${repo}/`;
         const nowStamp = formatNowTimestamp();
 
@@ -1831,7 +2244,7 @@
     }
 
     // =========================================================================
-    // 6. ROLE MANAGEMENT: VIEWER MODE (DEFAULT) vs ADMIN LOGIN MODE
+    // 7. ROLE MANAGEMENT: PERSISTENT ADMIN SESSION vs VIEWER MODE
     // =========================================================================
     function openAdminLoginModal() {
       document.getElementById("admin-login-error").classList.add("hidden");
@@ -1858,30 +2271,33 @@
       }
 
       const enteredHash = await sha256Hex(inputPassword);
-      if (enteredHash !== adminConfig.passwordHash) {
+      if (enteredHash !== activeConfig.passwordHash) {
         document.getElementById("admin-login-error").classList.remove("hidden");
         return;
       }
 
       activeAdminPassword = inputPassword;
-      if (adminConfig.encryptedToken) {
+      if (activeConfig.encryptedToken) {
         try {
-          const decrypted = await decryptToken(adminConfig.encryptedToken, inputPassword);
+          const decrypted = await decryptToken(activeConfig.encryptedToken, inputPassword);
           if (decrypted && (decrypted.startsWith("github_pat_") || decrypted.startsWith("ghp_") || decrypted.length > 20)) {
-            unlockedGithubToken = decrypted;
+            state.githubToken = decrypted;
           }
         } catch (e) {}
       }
 
       state.isAdmin = true;
+      writePersistedAdminSession(enteredHash, state.githubToken);
       await persistAdminConfigEverywhere();
       closeAdminLoginModal();
       applyRoleUI();
-      showToast(`[${adminConfig.adminDisplayName || "관리자 : 이커머스 이은채"}] 로그인 완료 · 무인 자동 배포가 활성화되었습니다.`, "success");
+      showToast(`[관리자 : ${activeConfig.adminLabel || "이커머스 이은채"}] 로그인 완료 · 새로고침 시에도 로그인 상태가 유지됩니다.`, "success");
     }
 
     function logoutAdmin() {
+      clearPersistedAdminSession();
       state.isAdmin = false;
+      state.githubToken = "";
       state.editTargets = false;
       activeAdminPassword = "";
       const toggleChk = document.getElementById("toggle-edit-targets");
@@ -2014,7 +2430,7 @@
     }
 
     // =========================================================================
-    // 7. CORE FORMATTING & FORMULA ENGINE
+    // 8. CORE FORMATTING & FORMULA ENGINE
     // =========================================================================
     function formatNumber(num) {
       return Math.round(Number(num) || 0).toLocaleString("ko-KR");
@@ -2122,7 +2538,7 @@
     }
 
     // =========================================================================
-    // 8. OFF-SCREEN 2X RETINA CANVAS RENDERER (OFFICIAL REPORT IMAGE COPY)
+    // 9. OFF-SCREEN 2X RETINA CANVAS RENDERER (OFFICIAL REPORT IMAGE COPY)
     // =========================================================================
     function renderOfficialReportCanvas() {
       const m = computeReportMetrics();
@@ -2319,7 +2735,7 @@
     }
 
     // =========================================================================
-    // 9. GITHUB DEPLOY MODAL & SETTINGS MODAL CONTROLS
+    // 10. GITHUB DEPLOY MODAL & SETTINGS MODAL CONTROLS
     // =========================================================================
     function buildDeployablePayload() {
       const currentSnap = createSnapshotOfCurrentState();
@@ -2364,11 +2780,11 @@
       document.getElementById("deploy-payload-summary").textContent =
         `• 활성 주차: ${state.weekName} / 총 ${payload.records.length}개 주차 데이터 + 암호화 저장소 설정 연동됨`;
 
-      document.getElementById("disp-gh-repo").textContent = `${adminConfig.owner || "eclee7299"}/${adminConfig.repo || "pupping-weekly-sales"}`;
-      document.getElementById("disp-gh-branch").textContent = `${adminConfig.branch || "main"} / ${adminConfig.path || "index.html"}`;
+      document.getElementById("disp-gh-repo").textContent = `${activeConfig.repoOwner || "eclee7299"}/${activeConfig.repoName || "pupping-weekly-sales"}`;
+      document.getElementById("disp-gh-branch").textContent = `${activeConfig.branch || "main"} / ${activeConfig.filePath || "index.html"}`;
 
       const tokenEl = document.getElementById("disp-gh-token");
-      if (unlockedGithubToken) {
+      if (state.githubToken) {
         tokenEl.textContent = "복호화 완료 (자동 연동됨)";
         tokenEl.className = "text-emerald-700";
       } else {
@@ -2395,7 +2811,7 @@
       const statusBox = document.getElementById("github-push-status");
       statusBox.classList.remove("hidden");
 
-      if (!unlockedGithubToken) {
+      if (!state.githubToken) {
         statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900";
         statusBox.textContent = "GitHub 인증 토큰이 복호화되지 않았습니다. [저장소/토큰 설정 (⚙️)]에서 토큰을 확인해 주세요.";
         return;
@@ -2413,11 +2829,11 @@
         const salesJsonText = JSON.stringify(buildDeployablePayload(), null, 2);
         const commitMsg = document.getElementById("deploy-commit-msg").value.trim() || `chore: 주간보고 매출 업데이트 (${state.weekName})`;
 
-        const result = await pushSingleFileToGithub(adminConfig.path || "index.html", fullHtml, commitMsg);
+        const result = await pushSingleFileToGithub(activeConfig.filePath || "index.html", fullHtml, commitMsg);
         await pushSingleFileToGithub("sales-data.json", salesJsonText, `chore: sales-data.json 동기화 (${state.weekName})`);
 
-        const owner = adminConfig.owner || "eclee7299";
-        const repo = adminConfig.repo || "pupping-weekly-sales";
+        const owner = activeConfig.repoOwner || "eclee7299";
+        const repo = activeConfig.repoName || "pupping-weekly-sales";
         const pagesUrl = `https://${owner}.github.io/${repo}/`;
         document.getElementById("deploy-timestamp-note").textContent = `최종 반영: ${formatNowTimestamp()}`;
         updateTopSyncPill("completed", formatTimeOnly());
@@ -2472,17 +2888,17 @@
 
     function openSettingsModal() {
       if (!state.isAdmin) return;
-      document.getElementById("set-auto-deploy").checked = adminConfig.autoDeployOnSave !== false;
-      document.getElementById("set-gh-owner").value = adminConfig.owner || "eclee7299";
-      document.getElementById("set-gh-repo").value = adminConfig.repo || "pupping-weekly-sales";
-      document.getElementById("set-gh-branch").value = adminConfig.branch || "main";
-      document.getElementById("set-gh-path").value = adminConfig.path || "index.html";
-      document.getElementById("set-gh-token").value = unlockedGithubToken || "";
+      document.getElementById("set-auto-deploy").checked = activeConfig.autoDeploy !== false;
+      document.getElementById("set-gh-owner").value = activeConfig.repoOwner || "eclee7299";
+      document.getElementById("set-gh-repo").value = activeConfig.repoName || "pupping-weekly-sales";
+      document.getElementById("set-gh-branch").value = activeConfig.branch || "main";
+      document.getElementById("set-gh-path").value = activeConfig.filePath || "index.html";
+      document.getElementById("set-gh-token").value = state.githubToken || "";
       document.getElementById("set-new-pin").value = "";
       document.getElementById("settings-paste-status").classList.add("hidden");
 
       const tokBadge = document.getElementById("set-token-badge");
-      if (unlockedGithubToken) {
+      if (state.githubToken) {
         tokBadge.textContent = "복호화·동기화 완료";
         tokBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
       } else {
@@ -2503,38 +2919,41 @@
 
     async function saveAdminSettings() {
       if (!state.isAdmin) return;
-      adminConfig.autoDeployOnSave = document.getElementById("set-auto-deploy").checked;
-      adminConfig.owner = document.getElementById("set-gh-owner").value.trim() || "eclee7299";
-      adminConfig.repo = document.getElementById("set-gh-repo").value.trim() || "pupping-weekly-sales";
-      adminConfig.branch = document.getElementById("set-gh-branch").value.trim() || "main";
-      adminConfig.path = document.getElementById("set-gh-path").value.trim() || "index.html";
+      activeConfig.autoDeploy = document.getElementById("set-auto-deploy").checked;
+      activeConfig.repoOwner = document.getElementById("set-gh-owner").value.trim() || "eclee7299";
+      activeConfig.repoName = document.getElementById("set-gh-repo").value.trim() || "pupping-weekly-sales";
+      activeConfig.branch = document.getElementById("set-gh-branch").value.trim() || "main";
+      activeConfig.filePath = document.getElementById("set-gh-path").value.trim() || "index.html";
 
       const enteredToken = document.getElementById("set-gh-token").value.trim();
       const newPassword = document.getElementById("set-new-pin").value.trim();
 
       if (enteredToken) {
-        unlockedGithubToken = enteredToken;
+        state.githubToken = enteredToken;
       }
 
       const encryptionKeyPassword = newPassword || activeAdminPassword;
       if (newPassword) {
-        adminConfig.passwordHash = await sha256Hex(newPassword);
+        activeConfig.passwordHash = await sha256Hex(newPassword);
         activeAdminPassword = newPassword;
       }
 
-      if (unlockedGithubToken && encryptionKeyPassword) {
-        adminConfig.encryptedToken = await encryptToken(unlockedGithubToken, encryptionKeyPassword);
+      if (state.githubToken && encryptionKeyPassword) {
+        activeConfig.encryptedToken = await encryptToken(state.githubToken, encryptionKeyPassword);
       }
+
+      // Immediately update persisted admin session so page refreshes keep the new pwHash and token
+      writePersistedAdminSession(activeConfig.passwordHash, state.githubToken);
 
       syncAdminLabelsInUi();
       await persistAdminConfigEverywhere();
       closeSettingsModal();
       updateTopSyncPill("idle");
-      showToast("설정이 저장되었으며 클라우드 및 배포 코드에 영구 동기화되었습니다.", "success");
+      showToast("설정이 저장되었으며 새로고침 시에도 관리자 세션 및 설정이 유지됩니다.", "success");
     }
 
     // =========================================================================
-    // 10. PERSISTENT WEEKLY STORAGE & CRUD
+    // 11. PERSISTENT WEEKLY STORAGE & CRUD
     // =========================================================================
     function computeSortOrder(weekName, weekRange) {
       const nums = `${weekName} ${weekRange}`.match(/\d+/g);
@@ -2739,7 +3158,7 @@
             } catch (e) {}
           }
           renderHistorySection();
-          if (adminConfig.autoDeployOnSave !== false && unlockedGithubToken) {
+          if (activeConfig.autoDeploy !== false && state.githubToken) {
             updateTopSyncPill("syncing");
             runBackgroundGithubAutoPush();
           }
@@ -2928,7 +3347,7 @@
     }
 
     // =========================================================================
-    // 11. NAVIGATION, UI UPDATES, CHARTS & CLIENT TABLE
+    // 12. NAVIGATION, UI UPDATES, CHARTS & CLIENT TABLE
     // =========================================================================
     function switchView(viewName) {
       state.activeView = viewName;
@@ -3033,7 +3452,6 @@
     function updateDashboard() {
       const m = computeReportMetrics();
 
-      // 4 KPI Cards
       document.getElementById("kpi-weekly-total").textContent = formatNumber(m.c10);
       document.getElementById("kpi-monthly-total").textContent = formatNumber(m.d10);
       document.getElementById("kpi-target-total").textContent = formatNumber(m.e10);
@@ -3048,7 +3466,6 @@
       document.getElementById("kpi-live-deduction").textContent = formatNumber(m.c4);
       document.getElementById("kpi-live-sub").textContent = `금주 차감 ${formatNumber(m.c4)}원 · 당월 차감 ${formatNumber(m.d4)}원`;
 
-      // Row 5 Subtraction Display
       const c5El = document.getElementById("cell-c5");
       const d5El = document.getElementById("cell-d5");
       c5El.textContent = formatNumber(m.c5);
@@ -3059,7 +3476,6 @@
       document.getElementById("sub-c5").textContent = `원본 ${formatNumber(m.rawSmartstoreWeekly)} - ${formatNumber(m.c4)}`;
       document.getElementById("sub-d5").textContent = `원본 ${formatNumber(m.rawSmartstoreMonthly)} - ${formatNumber(m.d4)}`;
 
-      // Rows 6..9
       document.getElementById("cell-c6").textContent = formatNumber(m.c6);
       document.getElementById("cell-d6").textContent = formatNumber(m.d6);
       document.getElementById("cell-c7").textContent = formatNumber(m.c7);
@@ -3089,13 +3505,11 @@
         if (bar) bar.style.width = `${Math.min(100, Math.max(0, rate * 100))}%`;
       });
 
-      // Row 10 Totals
       document.getElementById("cell-c10").textContent = formatNumber(m.c10);
       document.getElementById("cell-d10").textContent = formatNumber(m.d10);
       document.getElementById("cell-e10").textContent = formatNumber(m.e10);
       document.getElementById("cell-f10").textContent = formatIntegerPercent(m.f10);
 
-      // Reconciliation
       document.getElementById("recon-included").textContent =
         `금주 ${formatNumber(m.includedWeekly)}원 / 당월 ${formatNumber(m.includedMonthly)}원`;
       document.getElementById("recon-excluded").textContent =
@@ -3253,7 +3667,7 @@
     }
 
     // =========================================================================
-    // 12. ECOUNT EXCEL (.XLSX) PARSER & UPLOAD MODAL (AUTO-DEPLOY INTEGRATED)
+    // 13. ECOUNT EXCEL (.XLSX) PARSER & UPLOAD MODAL (AUTO-DEPLOY INTEGRATED)
     // =========================================================================
     function openUploadModal() {
       if (!state.isAdmin) return;
@@ -3403,7 +3817,6 @@
       updateDashboard();
       closeUploadModal();
 
-      // Automatically save and trigger background GitHub auto-push immediately
       scheduleAutoSyncAndDeploy(true);
       showToast("이카운트 매출 데이터가 반영되었으며, 조회자 화면과 GitHub 저장소에 자동으로 배포됩니다!", "success");
     }
@@ -3488,12 +3901,20 @@
       setFilter
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
+    // Boot Sequence: Load config -> Restore persisted admin session BEFORE rendering DOM -> Init records & UI
+    function bootDashboard() {
       loadPersistedAdminConfig();
+      restoreAdminSessionBeforeRender();
       initSalesRecords();
       applyRoleUI();
       initCloudSync();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", bootDashboard);
+    } else {
+      bootDashboard();
+    }
   </script>
 </body>
 </html>
