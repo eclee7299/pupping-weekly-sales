@@ -156,24 +156,24 @@
           <div>
             <div class="px-2.5 mb-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">주간 보고 메뉴</div>
             <div class="space-y-1">
-              <button onclick="switchView('overview')" id="nav-overview" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#0F172A] text-white shadow-xs transition cursor-pointer">
+              <button onclick="switchView('overview')" id="nav-overview" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path>
                 </svg>
                 <span>주간 매출 리포트</span>
               </button>
 
-              <button onclick="switchView('history')" id="nav-history" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              <button onclick="switchView('history')" id="nav-history" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#0F172A] text-white shadow-xs transition cursor-pointer">
                 <span class="flex items-center gap-2">
                   <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
                   </svg>
                   <span>주차별 매출 저장소</span>
                 </span>
-                <span id="sidebar-history-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">2</span>
+                <span id="sidebar-history-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">1</span>
               </button>
 
-              <button onclick="switchView('targets')" id="nav-targets" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              <button onclick="switchView('targets')" id="nav-targets" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
                 <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                 </svg>
@@ -190,7 +190,7 @@
                 <span id="sidebar-client-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">21</span>
               </button>
 
-              <button onclick="switchView('trend')" id="nav-trend" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+              <button onclick="switchView('trend')" id="nav-trend" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
                 <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                 </svg>
@@ -225,7 +225,7 @@
 
         <!-- Right Selectors & Quick Action Buttons -->
         <div class="flex flex-wrap items-center gap-2">
-          <select id="header-week-selector" onchange="if(this.value) loadWeekRecord(this.value)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 shadow-2xs focus:outline-none focus:border-blue-500 cursor-pointer"><option value="2026년_12월_2주_12_7_12_11" selected="">2026년 12월 2주 (12/7 ~ 12/11)</option><option value="week_2026_12_2">2026년 12월 2주 (12/7 ~ 12/11)</option></select>
+          <select id="header-week-selector" onchange="if(this.value) loadWeekRecord(this.value)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 shadow-2xs focus:outline-none focus:border-blue-500 cursor-pointer"><option value="2026년_12월_2주_12_7_12_11" selected="">2026년 12월 2주 (12/7 ~ 12/11)</option></select>
 
           <button onclick="copyReportTableImage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -582,8 +582,8 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-base font-bold text-slate-900">주차별 매출 저장소</h2>
-              <span id="history-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600">총 2건</span>
-              <span id="wow-comparison-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">전주 대비: +0원 (+0.0%)</span>
+              <span id="history-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600">총 1건</span>
+              <span id="wow-comparison-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hidden">전주 대비: +0원 (+0.0%)</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">주차별 매출 내역을 영구 보관하며, 카드를 클릭하면 대시보드에 즉시 불러옵니다.</p>
           </div>
@@ -631,29 +631,6 @@
               저장: 2026-12-11 12:55
             </div>
           </div>
-        
-          <div onclick="loadWeekRecord('week_2026_12_2')" class="rounded-2xl p-4 cursor-pointer flex flex-col justify-between border border-slate-200 bg-white hover:border-blue-400 transition">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-bold text-sm text-slate-900">2026년 12월 2주</span>
-                    
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5">12/7 ~ 12/11</div>
-                </div>
-                <button onclick="requestDeleteWeekRecord(event, 'week_2026_12_2', '2026년 12월 2주')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg cursor-pointer" title="삭제">✕</button>
-              </div>
-              <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs tabular-nums">
-                <div class="flex justify-between"><span class="text-slate-500">금주 총 실적</span><span class="font-bold text-slate-900">75,730,842원</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">당월 누적 실적</span><span class="font-semibold text-blue-600">110,233,413원</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">목표달성률</span><span class="font-bold text-emerald-600">26%</span></div>
-              </div>
-            </div>
-            <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400 text-right">
-              저장: 2026-12-11 12:42
-            </div>
-          </div>
         </div>
       </section>
 
@@ -696,7 +673,7 @@
               <h3 class="text-base font-bold text-slate-900">주차별 추이 비교</h3>
               <p class="text-xs text-slate-500">저장된 주차별 금주 실적 및 당월 누적 실적 추이 (단위: 백만원)</p>
             </div>
-            <div id="wow-summary-text" class="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl tabular-nums">2026년 12월 2주 (75,730,842원) → 2026년 12월 2주 (75,730,842원) · 전주 대비 +0.0%</div>
+            <div id="wow-summary-text" class="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl tabular-nums">현재 1개 주차 기록 중 · 새 주차를 저장하면 전주 대비 증감률이 자동 표시됩니다</div>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="weeklyTrendChart" width="1326" height="256" style="display: block; box-sizing: border-box; height: 256px; width: 1326px;"></canvas>
@@ -1261,14 +1238,14 @@
   </div>
 
   <!-- Custom Confirm Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+  <div id="confirm-modal" class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 hidden">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">확인</h3>
+        <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">주차 매출 내역 삭제</h3>
         <button onclick="closeConfirmModal(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
       </div>
       <div class="p-5">
-        <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+        <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed">[2026년 12월 2주] 저장 내역을 삭제하시겠습니까? 삭제 후 조회자 화면에도 자동 반영됩니다.</p>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
         <button onclick="closeConfirmModal(false)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 cursor-pointer">취소</button>
@@ -1357,8 +1334,8 @@
 
     // === EMBEDDED_SALES_DATA_START ===
     const EMBEDDED_SALES_DATA = {
-  "deployedAt": "2026-12-11 12:55",
-  "updatedAtMs": 1796961310215,
+  "deployedAt": "2026-12-11 12:58",
+  "updatedAtMs": 1796961486856,
   "activeRecordId": "2026년_12월_2주_12_7_12_11",
   "records": [
     {
@@ -1549,198 +1526,7 @@
         "e10": 420000000,
         "f10": 0.2624605071428571
       },
-      "updatedAt": "2026-12-11 12:55",
-      "sortOrder": 20261202
-    },
-    {
-      "id": "week_2026_12_2",
-      "weekName": "2026년 12월 2주",
-      "weekRange": "12/7 ~ 12/11",
-      "monthLabel": "2026년 12월",
-      "smartstoreRawWeek": 40772792,
-      "smartstoreRawMonth": 71163301,
-      "shoppingLiveWeek": 0,
-      "shoppingLiveMonth": 0,
-      "c4": null,
-      "d4": null,
-      "targets": {
-        "live": 34000000,
-        "smartstore": 280000000,
-        "mall": 8000000,
-        "coupang": 75000000,
-        "direct": 21000000,
-        "offline": 2000000
-      },
-      "clients": [
-        {
-          "name": "[이지어드민]스마트스토어(PUPPING)",
-          "group": "스마트스토어",
-          "weekly": 40772792,
-          "monthly": 71163301
-        },
-        {
-          "name": "주식회사 포워드벤처스(쿠팡)",
-          "group": "쿠팡",
-          "weekly": 31503157,
-          "monthly": 31563157
-        },
-        {
-          "name": "[이지어드민]카페24",
-          "group": "직판/홈페이지",
-          "weekly": 2135265,
-          "monthly": 4459891
-        },
-        {
-          "name": "[이지어드민]직판(e커머스팀)",
-          "group": "직판/홈페이지",
-          "weekly": 0,
-          "monthly": 131948
-        },
-        {
-          "name": "[이지어드민]CJ몰",
-          "group": "종합몰",
-          "weekly": 709998,
-          "monthly": 940906
-        },
-        {
-          "name": "[이지어드민]GS이숍",
-          "group": "종합몰",
-          "weekly": 170817,
-          "monthly": 648089
-        },
-        {
-          "name": "[이지어드민]무신사글로벌",
-          "group": "종합몰",
-          "weekly": 0,
-          "monthly": 560496
-        },
-        {
-          "name": "[이지어드민]바잇미(수동온라인)",
-          "group": "종합몰",
-          "weekly": 222543,
-          "monthly": 414902
-        },
-        {
-          "name": "[이지어드민]컬리 (퍼핑)#1",
-          "group": "종합몰",
-          "weekly": 81000,
-          "monthly": 166454
-        },
-        {
-          "name": "[이지어드민]펫프렌즈(수동온라인)",
-          "group": "종합몰",
-          "weekly": 0,
-          "monthly": 44545
-        },
-        {
-          "name": "[이지어드민]오늘의집",
-          "group": "종합몰",
-          "weekly": 36272,
-          "monthly": 36272
-        },
-        {
-          "name": "[이지어드민]무신사",
-          "group": "종합몰",
-          "weekly": 4454,
-          "monthly": 8908
-        },
-        {
-          "name": "[이지어드민]선진펫(메일오프라인)",
-          "group": "오프라인(특판/할인점/매장)",
-          "weekly": 94544,
-          "monthly": 94544
-        },
-        {
-          "name": "Vanilla Pup",
-          "group": "삭제",
-          "weekly": 509980,
-          "monthly": 509980
-        },
-        {
-          "name": "PAWS-R-US",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 442450
-        },
-        {
-          "name": "pet pet homies",
-          "group": "삭제",
-          "weekly": 318281,
-          "monthly": 318281
-        },
-        {
-          "name": "[이지어드민]직판(글로벌사업팀)",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 0
-        },
-        {
-          "name": "[이지어드민]이벤트(샘플/협찬)",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 0
-        },
-        {
-          "name": "[이지어드민]이벤트(온라인몰사은품)",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 0
-        },
-        {
-          "name": "이벤트사은품발주(퍼핑)",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 0
-        },
-        {
-          "name": "주식회사 다명로지스",
-          "group": "삭제",
-          "weekly": 0,
-          "monthly": 0
-        }
-      ],
-      "customGroupMap": {
-        "[이지어드민]스마트스토어(PUPPING)": "스마트스토어",
-        "주식회사 포워드벤처스(쿠팡)": "쿠팡",
-        "[이지어드민]카페24": "직판/홈페이지",
-        "[이지어드민]직판(e커머스팀)": "직판/홈페이지",
-        "[이지어드민]CJ몰": "종합몰",
-        "[이지어드민]GS이숍": "종합몰",
-        "[이지어드민]무신사": "종합몰",
-        "[이지어드민]무신사글로벌": "종합몰",
-        "[이지어드민]바잇미(수동온라인)": "종합몰",
-        "[이지어드민]오늘의집": "종합몰",
-        "[이지어드민]컬리 (퍼핑)#1": "종합몰",
-        "[이지어드민]펫프렌즈(수동온라인)": "종합몰",
-        "[이지어드민]선진펫(메일오프라인)": "오프라인(특판/할인점/매장)",
-        "Vanilla Pup": "삭제",
-        "PAWS-R-US": "삭제",
-        "pet pet homies": "삭제",
-        "[이지어드민]직판(글로벌사업팀)": "삭제",
-        "[이지어드민]이벤트(샘플/협찬)": "삭제",
-        "[이지어드민]이벤트(온라인몰사은품)": "삭제",
-        "이벤트사은품발주(퍼핑)": "삭제",
-        "주식회사 다명로지스": "삭제"
-      },
-      "summary": {
-        "c4": 0,
-        "d4": 0,
-        "c5": 40772792,
-        "d5": 71163301,
-        "c6": 1225084,
-        "d6": 2820572,
-        "c7": 31503157,
-        "d7": 31563157,
-        "c8": 2135265,
-        "d8": 4591839,
-        "c9": 94544,
-        "d9": 94544,
-        "c10": 75730842,
-        "d10": 110233413,
-        "e10": 420000000,
-        "f10": 0.2624605071428572
-      },
-      "updatedAt": "2026-12-11 12:42",
+      "updatedAt": "2026-12-11 12:58",
       "sortOrder": 20261202
     }
   ]
