@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>퍼핑 주간 보고 매출 통합 운영 대시보드 (v1.1)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for Ecount .xlsx Parsing -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 antialiased selection:bg-[#0F172A] selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Global Navigation Bar (PUPPING Dedicated SaaS Operations Style) -->
+  <header class="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
+    <!-- Left: Mobile Menu + PUPPING Badge + System Title + Role Status Pill -->
+    <div class="flex items-center gap-3">
+      <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" aria-label="메뉴 열기">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- PUPPING Dedicated Brand Mark -->
+      <div class="inline-flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-2xs">
+          퍼
+        </div>
+        <span class="font-bold text-sm text-slate-900 tracking-tight">퍼핑 주간 보고 매출 통합 운영</span>
+      </div>
+
+      <!-- Dynamic Role Status Pill -->
+      <span id="badge-role-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        조회자 모드 · 읽기 전용
+      </span>
+    </div>
+
+    <!-- Right: Viewer Mode Controls (Shown by Default) -->
+    <div id="header-viewer-controls" class="flex items-center gap-2">
+      <button onclick="copyReportTableImage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+        </svg>
+        <span class="hidden sm:inline">표 이미지 복사</span>
+      </button>
+
+      <div class="hidden md:flex items-center px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">
+        [조회자 모드]
+      </div>
+
+      <button onclick="openAdminLoginModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span>관리자 로그인</span>
+      </button>
+    </div>
+
+    <!-- Right: Admin Mode Controls (Exact Sequence from Reference Image) -->
+    <div id="header-admin-controls" class="hidden items-center gap-2">
+      <!-- 1. Blue Pill: 데이터 업로드 -->
+      <button onclick="openUploadModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>데이터 업로드</span>
+      </button>
+
+      <!-- 2. Dark Navy Pill: GitHub 배포 -->
+      <button onclick="openGithubDeployModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+        </svg>
+        <span>GitHub 배포</span>
+      </button>
+
+      <!-- 3. Outlined Gear Icon Button -->
+      <button onclick="openSettingsModal()" class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer" title="관리자 및 GitHub 저장소 설정" aria-label="설정">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+
+      <!-- 4. Outlined Logout Button -->
+      <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer">
+        로그아웃
+      </button>
+
+      <!-- 5. Light Blue Pill Badge: [관리자 : 이커머스 이은채] -->
+      <div class="hidden sm:flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+        [관리자 : 이커머스 이은채]
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout: Left Sidebar + Right Content Area -->
+  <div class="flex-1 flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar (240px) -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-60 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out pt-14 lg:pt-0">
+      <div class="p-4 space-y-6 overflow-y-auto">
+        <!-- PUPPING Brand Profile Card -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+              퍼
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900 leading-tight">퍼핑</div>
+              <div class="text-[11px] text-slate-500">PUPPING Weekly Sales</div>
+            </div>
+          </div>
+          <span id="sidebar-role-badge" class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">조회자</span>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-5">
+          <!-- Group 1: 주간 보고 -->
+          <div>
+            <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">주간 보고</div>
+            <div class="space-y-1">
+              <button onclick="switchView('overview')" id="nav-overview" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#0F172A] text-white shadow-xs transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                </svg>
+                <span>주간 매출 현황</span>
+              </button>
+
+              <button onclick="switchView('history')" id="nav-history" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>주차별 히스토리 · 추이</span>
+                </span>
+                <span id="sidebar-history-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">1</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Group 2: 데이터 분석 -->
+          <div>
+            <div class="px-2.5 mb-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">데이터 분석</div>
+            <div class="space-y-1">
+              <button onclick="switchView('clients')" id="nav-clients" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <span class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                  <span>거래처별 상세 내역</span>
+                </span>
+                <span id="sidebar-client-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-600">21</span>
+              </button>
+
+              <button onclick="switchView('mapping')" id="nav-mapping" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>매핑 규칙 · 제외 내역</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-100 space-y-2">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500 space-y-1">
+          <div class="font-semibold text-slate-700">자동화 연산 기준</div>
+          <div>• C5 = 스마트스토어 − C4</div>
+          <div>• D5 = 스마트스토어 − D4</div>
+        </div>
+        <div id="deploy-timestamp-note" class="text-[10px] text-slate-400 text-center">
+          최종 배포 기준: 2026-12-11
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full space-y-6">
+
+      <!-- Page Header Row -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 id="page-main-title" class="text-2xl font-bold text-slate-900 tracking-tight">주간 매출 현황</h1>
+          <p id="page-main-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">퍼핑 브랜드 주간·당월 누적 매출 집계 및 공식 보고 이미지 생성 현황</p>
+        </div>
+
+        <!-- Right Selectors (Saved Week Switcher + Admin-Only Save/New Week Buttons) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="header-week-selector" onchange="if(this.value) loadWeekRecord(this.value)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 shadow-2xs focus:outline-none focus:border-blue-500 cursor-pointer">
+            <option value="week_2026_12_2">2026년 12월 2주 (12/7 ~ 12/11)</option>
+          </select>
+
+          <button id="btn-save-week" onclick="saveCurrentWeekRecord()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer">
+            현재 주차 저장
+          </button>
+
+          <button id="btn-new-week" onclick="startNewWeekEntry()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">
+            + 새 주차 등록
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewer Mode Notice Banner (Shown when logged out) -->
+      <div id="viewer-mode-banner" class="bg-white rounded-2xl border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+        <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-slate-700">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            조회자 모드 (읽기 전용)
+          </span>
+          <span>
+            현재 <strong>조회자 모드(읽기 전용)</strong>입니다. 실시간 배포된 매출 현황 조회 및 보고서 표 이미지 복사가 가능하며, 데이터 업로드 및 수정은 우측 상단 <strong>[관리자 로그인]</strong> 후 이용할 수 있습니다.
+          </span>
+        </div>
+        <button onclick="openAdminLoginModal()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer">
+          관리자 로그인
+        </button>
+      </div>
+
+      <!-- Admin Mode & Formula Notice Strip (Shown only when logged in as Admin) -->
+      <div id="admin-mode-banner" class="hidden bg-white rounded-2xl border border-blue-200 px-4 py-3 flex-col xl:flex-row xl:items-center xl:justify-between gap-3 shadow-2xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-100">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            관리자 편집 모드 · 실시간 수식 연동
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/80">
+            참고: 쇼핑라이브(C4·D4) 입력 시 스마트스토어(C5·D5)에서 자동 차감됩니다 &nbsp;|&nbsp; <strong id="smartstore-diff-status" class="font-mono">차감액: 금주 0원 / 당월 0원</strong>
+          </span>
+        </div>
+
+        <!-- Inline Editable Report Period Inputs (Admin Only) -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 font-semibold">주차명</span>
+            <input id="input-week-name" type="text" value="2026년 12월 2주" oninput="syncPeriodLabels()" class="bg-transparent text-slate-900 font-bold focus:outline-none w-28" />
+          </label>
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 font-semibold">기간</span>
+            <input id="input-week-range" type="text" value="12/7 ~ 12/11" oninput="syncPeriodLabels()" class="bg-transparent text-slate-900 font-semibold focus:outline-none w-24" />
+          </label>
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-slate-500 font-semibold">기준월</span>
+            <input id="input-monthly-label" type="text" value="2026년 12월" oninput="syncPeriodLabels()" class="bg-transparent text-slate-900 font-semibold focus:outline-none w-24" />
+          </label>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: 주간 매출 현황 (OVERVIEW)                                       -->
+      <!-- ===================================================================== -->
+      <div id="view-overview" class="space-y-6">
+
+        <!-- 4 KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs hover:shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">금주 총 실적 (C10)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">6개 채널 합계</span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-[26px] font-bold text-slate-900 tabular-nums tracking-tight">
+              <span id="kpi-weekly-total">75,730,842</span>원
+            </div>
+            <div id="kpi-weekly-sub" class="mt-2 text-xs font-medium text-blue-600 truncate">
+              2026년 12월 2주 ( 12/7 ~ 12/11 ) 기준
+            </div>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs hover:shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-blue-600">당월 누적 실적 (D10)</span>
+              <span id="kpi-achievement-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-600">달성률 26%</span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-[26px] font-bold text-slate-900 tabular-nums tracking-tight">
+              <span id="kpi-monthly-total">110,233,413</span>원
+            </div>
+            <div id="kpi-monthly-sub" class="mt-2 text-xs font-medium text-blue-600 truncate">
+              2026년 12월 누적 실적
+            </div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs hover:shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-600">당월 총 목표 (E10)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">12월 목표</span>
+            </div>
+            <div class="mt-3 text-2xl sm:text-[26px] font-bold text-slate-900 tabular-nums tracking-tight">
+              <span id="kpi-target-total">420,000,000</span>원
+            </div>
+            <div id="kpi-remaining-sub" class="mt-2 text-xs font-medium text-blue-600 tabular-nums">
+              목표 잔여액 309,766,587원
+            </div>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs hover:shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-600">전체 목표 달성률 (F10)</span>
+              <span id="kpi-live-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">쇼핑라이브 미입력</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="kpi-achievement-rate" class="text-2xl sm:text-[26px] font-bold text-slate-900 tabular-nums tracking-tight">26%</span>
+              <span id="kpi-achievement-exact" class="text-xs font-medium text-slate-400 tabular-nums">(26.2%)</span>
+            </div>
+            <div class="mt-2.5 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div id="kpi-achievement-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 26.2%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean Modern SaaS Report Table Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <!-- Table Card Header -->
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">채널별 주간 매출 정리표</h2>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">B2:F10 자동 집계</span>
+              </div>
+              <p id="table-role-desc" class="text-xs text-slate-500 mt-0.5">
+                조회자 모드에서는 수치를 확인할 수 있으며, 우측 <strong>[표 이미지 복사]</strong> 및 <strong>[이미지 저장 (.png)]</strong>로 공식 보고 양식을 받을 수 있습니다.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Admin-Only Target Edit Toggle -->
+              <label id="wrap-edit-targets" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 cursor-pointer select-none">
+                <input id="toggle-edit-targets" type="checkbox" onchange="toggleTargetEditing()" class="rounded text-blue-600 focus:ring-blue-500" />
+                <span>목표 금액 수정</span>
+              </label>
+
+              <button onclick="openImagePreviewModal(false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                <span>보고 양식 미리보기</span>
+              </button>
+
+              <button onclick="downloadReportTablePng()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                <span>이미지 저장 (.png)</span>
+              </button>
+
+              <button onclick="copyReportTableImage()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>표 이미지 복사</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Modern Clean SaaS Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse tabular-nums">
+              <thead>
+                <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                  <th class="py-3.5 px-6 w-56">거래처그룹</th>
+                  <th class="py-3.5 px-4 text-right">
+                    <div class="text-slate-800 font-bold" id="th-c2-label">2026년 12월 2주 ( 12/7 ~ 12/11 )</div>
+                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">실적 (C열)</div>
+                  </th>
+                  <th class="py-3.5 px-4 text-right">
+                    <div class="text-slate-800 font-bold" id="th-d2-label">2026년 12월</div>
+                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">누적 실적 (D열)</div>
+                  </th>
+                  <th class="py-3.5 px-4 text-right">
+                    <div class="text-slate-800 font-bold" id="th-e2-label">2026년 12월</div>
+                    <div class="text-[11px] font-medium text-slate-400 mt-0.5">목표 (E열)</div>
+                  </th>
+                  <th class="py-3.5 px-6 text-right w-44">목표달성률 (F열)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <!-- Row 4: 쇼핑라이브 (Read-only text in Viewer Mode, Editable inputs in Admin Mode) -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                      <span class="font-semibold text-slate-900">쇼핑라이브</span>
+                      <span id="badge-row4-mode" class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-500 border border-slate-200/70">읽기 전용</span>
+                    </div>
+                  </td>
+                  <td class="py-2.5 px-4 text-right" id="td-c4-container">
+                    <span class="font-semibold text-slate-500">0</span>
+                  </td>
+                  <td class="py-2.5 px-4 text-right" id="td-d4-container">
+                    <span class="font-semibold text-slate-500">0</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e4">34,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f4" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                      </div>
+                      <span id="cell-f4" class="font-semibold text-slate-700 w-10 text-right">0%</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: 오픈마켓(스마트스토어) (Dynamic C5 = rawC5 - C4, D5 = rawD5 - D4) -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                      <div>
+                        <div class="font-semibold text-slate-900">오픈마켓(스마트스토어)</div>
+                        <div class="text-[11px] text-slate-400">쇼핑라이브 자동 차감 반영</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <div id="cell-c5" class="font-semibold text-slate-900">40,772,792</div>
+                    <div id="sub-c5" class="text-[11px] text-slate-400 mt-0.5">원본 40,772,792 - 0</div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <div id="cell-d5" class="font-semibold text-slate-900">71,163,301</div>
+                    <div id="sub-d5" class="text-[11px] text-slate-400 mt-0.5">원본 71,163,301 - 0</div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e5">280,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f5" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 25%"></div>
+                      </div>
+                      <span id="cell-f5" class="font-semibold text-blue-600 w-10 text-right">25%</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 6: 종합몰 -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                      <span class="font-semibold text-slate-900">종합몰</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-c6">1,225,084</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-d6">2,820,572</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e6">8,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f6" class="bg-sky-500 h-1.5 rounded-full transition-all duration-300" style="width: 35%"></div>
+                      </div>
+                      <span id="cell-f6" class="font-semibold text-slate-800 w-10 text-right">35%</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 7: 쿠팡 -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                      <span class="font-semibold text-slate-900">쿠팡</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-c7">31,503,157</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-d7">31,563,157</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e7">75,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f7" class="bg-teal-500 h-1.5 rounded-full transition-all duration-300" style="width: 42%"></div>
+                      </div>
+                      <span id="cell-f7" class="font-semibold text-teal-600 w-10 text-right">42%</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 8: 직판/홈페이지 -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                      <span class="font-semibold text-slate-900">직판/홈페이지</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-c8">2,135,265</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-d8">4,591,839</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e8">21,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f8" class="bg-indigo-500 h-1.5 rounded-full transition-all duration-300" style="width: 22%"></div>
+                      </div>
+                      <span id="cell-f8" class="font-semibold text-slate-800 w-10 text-right">22%</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 9: 오프라인(특판/할인점/매장) -->
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="py-3.5 px-6">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                      <span class="font-semibold text-slate-900">오프라인(특판/할인점/매장)</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-c9">94,544</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-800" id="cell-d9">94,544</td>
+                  <td class="py-3.5 px-4 text-right font-medium text-slate-600" id="cell-e9">2,000,000</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <div class="inline-flex items-center justify-end gap-2.5 w-full">
+                      <div class="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div id="bar-f9" class="bg-slate-500 h-1.5 rounded-full transition-all duration-300" style="width: 5%"></div>
+                      </div>
+                      <span id="cell-f9" class="font-semibold text-slate-800 w-10 text-right">5%</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <!-- Row 10: Total Row -->
+                <tr class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-900">
+                  <td class="py-4 px-6">총계</td>
+                  <td class="py-4 px-4 text-right text-slate-900" id="cell-c10">75,730,842</td>
+                  <td class="py-4 px-4 text-right text-blue-600" id="cell-d10">110,233,413</td>
+                  <td class="py-4 px-4 text-right text-slate-900" id="cell-e10">420,000,000</td>
+                  <td class="py-4 px-6 text-right">
+                    <span id="cell-f10" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-600 text-white">26%</span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Reconciliation Footer Bar -->
+          <div class="px-6 py-3 bg-slate-50/60 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 tabular-nums">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>보고서 반영 합계: <strong id="recon-included" class="text-slate-800">금주 75,730,842원 / 당월 110,233,413원</strong></span>
+              <span>제외(삭제) 합계: <strong id="recon-excluded" class="text-rose-600">금주 828,261원 / 당월 1,270,711원</strong></span>
+            </div>
+            <span id="recon-grand-total" class="font-semibold text-emerald-700">✓ 원본 총합계 검증: 금주 76,559,103원 / 당월 111,504,124원 일치</span>
+          </div>
+        </section>
+
+        <!-- Bottom Analytics Charts Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">채널별 당월 누적 실적 vs 목표</h3>
+                <p class="text-xs text-slate-500 mt-0.5">D열(누적실적) vs E열(목표) 비교 (단위: 백만원)</p>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="targetVsActualChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">채널별 매출 구성비</h3>
+                <p id="share-chart-subtitle" class="text-xs text-slate-500 mt-0.5">당월 누적 실적(D4:D9) 비중</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium">
+                <button id="btn-share-weekly" onclick="setShareChartMode('weekly')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">금주</button>
+                <button id="btn-share-monthly" onclick="setShareChartMode('monthly')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs transition cursor-pointer">당월 누적</button>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="channelShareChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: 주차별 히스토리 · 추이 (SAVED WEEKLY REPORTS)                  -->
+      <!-- ===================================================================== -->
+      <div id="view-history" class="hidden space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">저장된 주차별 매출 내역</h2>
+                <span id="history-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600">총 1건</span>
+                <span id="wow-comparison-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"></span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">주차별 매출 내역을 보관하며, 카드를 클릭하면 대시보드에 즉시 불러옵니다.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-hist-new" onclick="startNewWeekEntry()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer">
+                + 새 주차 등록
+              </button>
+              <button id="btn-hist-save" onclick="saveCurrentWeekRecord()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition cursor-pointer">
+                현재 주차 저장
+              </button>
+              <button onclick="exportHistoryCsv()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                전체 요약 CSV
+              </button>
+              <button id="btn-hist-json-export" onclick="exportHistoryJson()" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                백업 (.json)
+              </button>
+              <label id="btn-hist-json-import" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                <span>복원</span>
+                <input type="file" accept=".json" onchange="importHistoryJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="history-cards-container" class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50/40">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="weekly-trend-section" class="hidden border-t border-slate-100 p-6 bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">주차별 매출 추이 비교</h3>
+                <p class="text-xs text-slate-500">저장된 주차별 금주 총 실적 및 주요 채널 추이 (단위: 백만원)</p>
+              </div>
+              <div id="wow-summary-text" class="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl tabular-nums"></div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="weeklyTrendChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: 거래처별 상세 내역 (21 ECOUNT CLIENTS BREAKDOWN)               -->
+      <!-- ===================================================================== -->
+      <div id="view-clients" class="hidden space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">이카운트 거래처별 공급가액 상세 내역</h2>
+                <span id="client-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-600">총 21개 거래처</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">A열 거래처 텍스트 정확 일치 기준으로 분류된 상세 공급가액 내역입니다.</p>
+            </div>
+
+            <div id="filter-pills" class="flex flex-wrap items-center gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-6 font-semibold w-14 text-center">#</th>
+                  <th class="py-3 px-4 font-semibold">이카운트 거래처명 (A열 정확 일치 텍스트)</th>
+                  <th class="py-3 px-4 font-semibold w-52">반영 거래처그룹</th>
+                  <th class="py-3 px-4 font-semibold text-right w-40">금주 공급가액</th>
+                  <th class="py-3 px-6 font-semibold text-right w-40">당월 누적 공급가액</th>
+                </tr>
+              </thead>
+              <tbody id="client-mapping-tbody" class="divide-y divide-slate-100 tabular-nums">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 4: 매핑 규칙 · 제외 내역 (A-COLUMN CLIENT MAPPING RULES)          -->
+      <!-- ===================================================================== -->
+      <div id="view-mapping" class="hidden space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">A열 거래처 텍스트 정확 일치 매핑 규칙</h2>
+              <p id="mapping-role-desc" class="text-xs text-slate-500 mt-0.5">이카운트 원본의 A열 거래처명과 일치할 때 합산되는 거래처그룹 규칙입니다.</p>
+            </div>
+            <button id="btn-reset-mapping" onclick="resetDefaultMappings()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+              기본 매핑 초기화
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-6 font-semibold w-14 text-center">#</th>
+                  <th class="py-3 px-4 font-semibold">이카운트 거래처명 (A열 정확 일치)</th>
+                  <th class="py-3 px-6 font-semibold w-64">매핑 거래처그룹</th>
+                </tr>
+              </thead>
+              <tbody id="mapping-rules-tbody" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: ADMIN LOGIN MODAL (이커머스 이은채)                                -->
+  <!-- ========================================================================= -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center">퍼</div>
+          <div>
+            <h3 class="text-base font-bold">관리자 인증 로그인</h3>
+            <p class="text-[11px] text-slate-300">퍼핑 주간 보고 매출 통합 운영 시스템</p>
+          </div>
+        </div>
+        <button onclick="closeAdminLoginModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="닫기">✕</button>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+        <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-100 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-blue-600">지정 관리자 계정</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">이커머스 이은채</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-blue-700 border border-blue-200">Admin</span>
+        </div>
+
+        <div>
+          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1.5">관리자 비밀번호 (PIN)</label>
+          <input
+            id="admin-pin-input"
+            type="password"
+            placeholder="비밀번호를 입력하세요"
+            autocomplete="current-password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+          />
+          <p id="admin-login-error" class="hidden mt-1.5 text-xs font-semibold text-rose-600">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</p>
+          <p class="mt-2 text-[11px] text-slate-500">초기 비밀번호: <code class="px-1.5 py-0.5 bg-slate-100 rounded font-bold text-slate-700">1234</code> · 로그인 후 우측 상단 설정(⚙️)에서 변경 가능</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition cursor-pointer">관리자 로그인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: GITHUB REAL-TIME CODE DEPLOYMENT MODAL                           -->
+  <!-- ========================================================================= -->
+  <div id="github-deploy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold">GitHub 실시간 코드 배포 (조회자 화면 즉시 반영)</h3>
+            <p class="text-xs text-slate-300 mt-0.5">현재 수정·저장된 모든 주차별 매출 내역을 코드에 직접 내장하여 GitHub Pages로 배포합니다.</p>
+          </div>
+        </div>
+        <button onclick="closeGithubDeployModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Embedded Payload Summary -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <div class="font-bold text-slate-900">배포 패키지에 포함되는 최신 데이터 요약</div>
+            <div id="deploy-payload-summary" class="text-slate-600 tabular-nums">
+              • 활성 주차: 2026년 12월 2주 / 총 1개 주차 데이터 코드 내장 준비 완료
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+            코드 내장 빌드 준비됨
+          </span>
+        </div>
+
+        <!-- Option 1: Direct GitHub REST API Push -->
+        <div class="rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">방법 1 · 원클릭 자동 푸시</span>
+              <h4 class="text-sm font-bold text-slate-900 mt-1">GitHub 저장소로 최신 코드 바로 푸시 (GitHub API)</h4>
+            </div>
+            <button onclick="closeGithubDeployModal(); openSettingsModal();" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+              저장소/토큰 설정 (⚙️) →
+            </button>
+          </div>
+
+          <div id="github-config-preview" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <div><span class="text-slate-400">저장소:</span> <strong id="disp-gh-repo" class="text-slate-800">미설정</strong></div>
+            <div><span class="text-slate-400">브랜치/경로:</span> <strong id="disp-gh-branch" class="text-slate-800">main / index.html</strong></div>
+            <div><span class="text-slate-400">인증 토큰:</span> <strong id="disp-gh-token" class="text-rose-600">미등록</strong></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input id="deploy-commit-msg" type="text" value="chore: 주간보고 매출 데이터 업데이트 및 배포" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-blue-500" placeholder="커밋 메시지 입력" />
+            <button id="btn-push-github" onclick="pushToGithubRepository()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0F172A] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer shrink-0">
+              <span>GitHub 저장소로 즉시 배포</span>
+            </button>
+          </div>
+
+          <!-- Live Push Status Log -->
+          <div id="github-push-status" class="hidden p-3.5 rounded-xl text-xs font-medium border"></div>
+        </div>
+
+        <!-- Option 2: Instant Code Copy or index.html Download -->
+        <div class="rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-white">방법 2 · 수동 업로드 / 코드 복사</span>
+            <h4 class="text-sm font-bold text-slate-900 mt-1">최신 매출 내장 전체 코드 복사 또는 index.html 다운로드</h4>
+            <p class="text-xs text-slate-500 mt-0.5">토큰 없이 GitHub 웹페이지에서 직접 붙여넣거나 파일을 업로드할 때 사용하세요.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button onclick="copyDeployableHtmlCode()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>배포용 최신 HTML 코드 전체 복사</span>
+            </button>
+
+            <button onclick="downloadDeployableIndexHtml()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>index.html 파일 다운로드 (GitHub 업로드용)</span>
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-[11px] text-slate-600 space-y-1">
+            <div class="font-bold text-blue-900">처음 GitHub Pages 배포 시 3단계 안내:</div>
+            <div>1. GitHub에서 새 저장소(예: <code>pupping-weekly-sales</code>)를 생성하고 위 <strong>index.html</strong> 파일을 업로드합니다.</div>
+            <div>2. 저장소의 <strong>Settings → Pages → Build and deployment</strong>에서 Branch를 <code>main</code> / <code>/(root)</code>로 저장합니다.</div>
+            <div>3. 생성된 <code>https://아이디.github.io/저장소명/</code> 링크를 팀원들에게 공유하면 <strong>조회자 모드(읽기 전용)</strong>로 실시간 확인됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeGithubDeployModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: ADMIN & GITHUB REPOSITORY SETTINGS MODAL (⚙️)                    -->
+  <!-- ========================================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">관리자 및 GitHub 저장소 설정 (⚙️)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">원클릭 배포를 위한 GitHub 저장소 정보와 관리자 비밀번호를 설정합니다.</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[78vh] overflow-y-auto text-xs">
+        <div class="space-y-3">
+          <div class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-1.5">1. GitHub 저장소 연동 설정</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">GitHub 사용자명 / 조직명</label>
+              <input id="set-gh-owner" type="text" placeholder="예: eunchae-lee" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">저장소 이름 (Repository)</label>
+              <input id="set-gh-repo" type="text" placeholder="예: pupping-weekly-sales" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">브랜치 (Branch)</label>
+              <input id="set-gh-branch" type="text" value="main" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">배포 파일 경로</label>
+              <input id="set-gh-path" type="text" value="index.html" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">GitHub Personal Access Token (repo 권한)</label>
+            <input id="set-gh-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+            <p class="mt-1 text-[11px] text-slate-400">토큰은 현재 관리자 브라우저(localStorage)에만 안전하게 저장되며 배포된 HTML 코드에는 포함되지 않습니다.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-1.5">2. 관리자 로그인 비밀번호 변경</div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">새 관리자 비밀번호 (비워두면 기존 유지)</label>
+            <input id="set-new-pin" type="password" placeholder="새 비밀번호 입력 (기본값: 1234)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-slate-900 font-medium focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">취소</button>
+        <button onclick="saveAdminSettings()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Report PNG Image Preview & Fallback Copy Modal -->
+  <div id="image-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">공식 보고 양식 표 이미지 (2x 고해상도 PNG)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">클립보드 복사 시 적용되는 보고서 전용 양식(#FFF2CC / #FFFFCC / #D9D9D9 및 이중선)입니다.</p>
+        </div>
+        <button onclick="closeImagePreviewModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="p-6 bg-slate-100 flex flex-col items-center justify-center max-h-[75vh] overflow-auto space-y-4">
+        <div id="image-sandbox-notice" class="hidden w-full bg-amber-50 border border-amber-300 text-amber-950 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-start gap-2.5">
+          <span class="font-bold px-2 py-0.5 bg-amber-200 rounded shrink-0">안내</span>
+          <span>브라우저 보안 환경으로 인해 자동 클립보드 쓰기가 제한되었습니다. 아래 <strong>이미지를 마우스 우클릭 → [이미지 복사]</strong> 하거나 우측 하단 <strong>[PNG 파일 다운로드]</strong> 버튼을 이용해 주세요.</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 max-w-full overflow-auto">
+          <img id="rendered-report-img" src="" alt="주간 보고 매출 정리표 이미지" class="max-w-full h-auto block mx-auto" />
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">팁: 이미지 위에서 <strong>마우스 우클릭 → 이미지 복사</strong>로도 메신저·메일·PPT에 바로 붙여넣을 수 있습니다.</span>
+        <div class="flex items-center gap-2">
+          <button onclick="closeImagePreviewModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer">닫기</button>
+          <button onclick="downloadReportTablePng()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition shadow-xs cursor-pointer">
+            PNG 파일 다운로드
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel Upload Modal (Admin Only) -->
+  <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">이카운트 매출 엑셀 데이터 업로드 (.xlsx)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">피벗 작업 없이 이카운트에서 받은 원본 파일 2개를 그대로 선택하세요.</p>
+        </div>
+        <button onclick="closeUploadModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition cursor-pointer" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border-2 border-dashed border-slate-200 hover:border-blue-500 rounded-2xl p-4 transition bg-slate-50/70">
+            <label class="block cursor-pointer">
+              <span class="text-xs font-bold uppercase text-blue-600 tracking-wider">1. 금주 매출 원본 파일</span>
+              <span class="block text-sm font-bold text-slate-900 mt-1">판매현황집계 (금주 기간)</span>
+              <input id="file-weekly" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelFileSelect()" class="mt-3 block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#0F172A] file:text-white hover:file:bg-slate-800 cursor-pointer" />
+            </label>
+            <p id="status-file-weekly" class="mt-2 text-xs text-slate-500">선택된 파일 없음</p>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-200 hover:border-blue-500 rounded-2xl p-4 transition bg-slate-50/70">
+            <label class="block cursor-pointer">
+              <span class="text-xs font-bold uppercase text-blue-600 tracking-wider">2. 당월 누적 원본 파일</span>
+              <span class="block text-sm font-bold text-slate-900 mt-1">판매현황집계 (1일~기준일)</span>
+              <input id="file-monthly" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelFileSelect()" class="mt-3 block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#0F172A] file:text-white hover:file:bg-slate-800 cursor-pointer" />
+            </label>
+            <p id="status-file-monthly" class="mt-2 text-xs text-slate-500">선택된 파일 없음</p>
+          </div>
+        </div>
+
+        <div id="unmapped-clients-box" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-amber-950">신규 거래처가 감지되었습니다 (A열 매핑 지정 필요)</h4>
+            <p class="text-xs text-amber-800 mt-0.5">기존 매핑 목록에 없는 신규 거래처입니다. 어느 거래처그룹에 반영할지 선택해 주세요.</p>
+          </div>
+          <div id="unmapped-clients-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs text-slate-600 space-y-1">
+          <div class="font-bold text-slate-800">자동 처리 규칙:</div>
+          <ul class="list-disc list-inside space-y-0.5">
+            <li>이카운트 원본의 <code>[거래처명] 계</code>, <code>2026/12 계</code>, <code>총합계</code> 행은 자동으로 제외됩니다.</li>
+            <li><code>[이지어드민]스마트스토어(PUPPING)</code> 집계 금액에서 수기 입력한 <strong>C4, D4(쇼핑라이브)</strong>가 자동 차감되어 <strong>C5, D5</strong>에 반영됩니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button onclick="closeUploadModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer">취소</button>
+        <button id="btn-apply-upload" onclick="applyUploadedData()" disabled class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">대시보드에 반영하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">확인</h3>
+        <button onclick="closeConfirmModal(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5">
+        <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeConfirmModal(false)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 cursor-pointer">취소</button>
+        <button onclick="closeConfirmModal(true)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED SALES DATA PAYLOAD (UPDATED AUTOMATICALLY ON GITHUB DEPLOY)
+    // =========================================================================
+    const CLIENT_GROUP_MAP = {
+      "[이지어드민]스마트스토어(PUPPING)": "스마트스토어",
+      "주식회사 포워드벤처스(쿠팡)": "쿠팡",
+      "[이지어드민]카페24": "직판/홈페이지",
+      "[이지어드민]직판(e커머스팀)": "직판/홈페이지",
+      "[이지어드민]CJ몰": "종합몰",
+      "[이지어드민]GS이숍": "종합몰",
+      "[이지어드민]무신사": "종합몰",
+      "[이지어드민]무신사글로벌": "종합몰",
+      "[이지어드민]바잇미(수동온라인)": "종합몰",
+      "[이지어드민]오늘의집": "종합몰",
+      "[이지어드민]컬리 (퍼핑)#1": "종합몰",
+      "[이지어드민]펫프렌즈(수동온라인)": "종합몰",
+      "[이지어드민]선진펫(메일오프라인)": "오프라인(특판/할인점/매장)",
+      "Vanilla Pup": "삭제",
+      "PAWS-R-US": "삭제",
+      "pet pet homies": "삭제",
+      "[이지어드민]직판(글로벌사업팀)": "삭제",
+      "[이지어드민]이벤트(샘플/협찬)": "삭제",
+      "[이지어드민]이벤트(온라인몰사은품)": "삭제",
+      "이벤트사은품발주(퍼핑)": "삭제",
+      "주식회사 다명로지스": "삭제"
+    };
+
+    const INITIAL_CLIENTS = [
+      { name: "[이지어드민]스마트스토어(PUPPING)", group: "스마트스토어", weekly: 40772792, monthly: 71163301 },
+      { name: "주식회사 포워드벤처스(쿠팡)", group: "쿠팡", weekly: 31503157, monthly: 31563157 },
+      { name: "[이지어드민]카페24", group: "직판/홈페이지", weekly: 2135265, monthly: 4459891 },
+      { name: "[이지어드민]직판(e커머스팀)", group: "직판/홈페이지", weekly: 0, monthly: 131948 },
+      { name: "[이지어드민]CJ몰", group: "종합몰", weekly: 709998, monthly: 940906 },
+      { name: "[이지어드민]GS이숍", group: "종합몰", weekly: 170817, monthly: 648089 },
+      { name: "[이지어드민]무신사글로벌", group: "종합몰", weekly: 0, monthly: 560496 },
+      { name: "[이지어드민]바잇미(수동온라인)", group: "종합몰", weekly: 222543, monthly: 414902 },
+      { name: "[이지어드민]컬리 (퍼핑)#1", group: "종합몰", weekly: 81000, monthly: 166454 },
+      { name: "[이지어드민]펫프렌즈(수동온라인)", group: "종합몰", weekly: 0, monthly: 44545 },
+      { name: "[이지어드민]오늘의집", group: "종합몰", weekly: 36272, monthly: 36272 },
+      { name: "[이지어드민]무신사", group: "종합몰", weekly: 4454, monthly: 8908 },
+      { name: "[이지어드민]선진펫(메일오프라인)", group: "오프라인(특판/할인점/매장)", weekly: 94544, monthly: 94544 },
+      { name: "Vanilla Pup", group: "삭제", weekly: 509980, monthly: 509980 },
+      { name: "PAWS-R-US", group: "삭제", weekly: 0, monthly: 442450 },
+      { name: "pet pet homies", group: "삭제", weekly: 318281, monthly: 318281 },
+      { name: "[이지어드민]직판(글로벌사업팀)", group: "삭제", weekly: 0, monthly: 0 },
+      { name: "[이지어드민]이벤트(샘플/협찬)", group: "삭제", weekly: 0, monthly: 0 },
+      { name: "[이지어드민]이벤트(온라인몰사은품)", group: "삭제", weekly: 0, monthly: 0 },
+      { name: "이벤트사은품발주(퍼핑)", group: "삭제", weekly: 0, monthly: 0 },
+      { name: "주식회사 다명로지스", group: "삭제", weekly: 0, monthly: 0 }
+    ];
+
+    const DEFAULT_TARGETS = {
+      e4: 34000000,
+      e5: 280000000,
+      e6: 8000000,
+      e7: 75000000,
+      e8: 21000000,
+      e9: 2000000
+    };
+
+    /* __EMBEDDED_DATA_START__ */
+    const EMBEDDED_SALES_DATA = {
+      deployedAt: "2026-12-11 11:30",
+      activeRecordId: "week_2026_12_2",
+      records: [
+        {
+          id: "week_2026_12_2",
+          weekName: "2026년 12월 2주",
+          weekRange: "12/7 ~ 12/11",
+          monthlyLabel: "2026년 12월",
+          c4: null,
+          d4: null,
+          targets: { e4: 34000000, e5: 280000000, e6: 8000000, e7: 75000000, e8: 21000000, e9: 2000000 },
+          clients: INITIAL_CLIENTS,
+          customGroupMap: CLIENT_GROUP_MAP,
+          summary: {
+            c4: 0, d4: 0,
+            c5: 40772792, d5: 71163301,
+            c6: 1225084, d6: 2820572,
+            c7: 31503157, d7: 31563157,
+            c8: 2135265, d8: 4591839,
+            c9: 94544, d9: 94544,
+            c10: 75730842, d10: 110233413,
+            e10: 420000000, f10: 0.26246050714285716
+          },
+          updatedAt: "2026-12-11 11:30",
+          sortOrder: 20261202
+        }
+      ]
+    };
+    /* __EMBEDDED_DATA_END__ */
+
+    const STORAGE_KEY_RECORDS = "pupping_weekly_sales_records_v1";
+    const STORAGE_KEY_ADMIN_CFG = "pupping_weekly_admin_cfg_v1";
+
+    // Application State (Starts strictly in Viewer Mode: isAdmin = false)
+    let state = {
+      isAdmin: false,
+      activeView: "overview",
+      activeRecordId: EMBEDDED_SALES_DATA.activeRecordId || "week_2026_12_2",
+      weekName: "2026년 12월 2주",
+      weekRange: "12/7 ~ 12/11",
+      weeklyLabel: "2026년 12월 2주 ( 12/7 ~ 12/11 )",
+      monthlyLabel: "2026년 12월",
+      c4: null,
+      d4: null,
+      targets: { ...DEFAULT_TARGETS },
+      clients: JSON.parse(JSON.stringify(INITIAL_CLIENTS)),
+      customGroupMap: { ...CLIENT_GROUP_MAP },
+      activeFilter: "전체",
+      shareChartMode: "monthly",
+      editTargets: false
+    };
+
+    let savedWeeks = [];
+    let adminConfig = {
+      pin: "1234",
+      ghOwner: "",
+      ghRepo: "",
+      ghBranch: "main",
+      ghPath: "index.html",
+      ghToken: ""
+    };
+
+    let targetVsActualChartInstance = null;
+    let channelShareChartInstance = null;
+    let weeklyTrendChartInstance = null;
+    let pendingUploadClients = null;
+    let pendingUploadMeta = { weeklyPeriod: "", monthlyPeriod: "" };
+    let confirmCallback = null;
+
+    // =========================================================================
+    // 2. ROLE MANAGEMENT: VIEWER MODE (DEFAULT) vs ADMIN LOGIN MODE
+    // =========================================================================
+    function loadAdminConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ADMIN_CFG);
+        if (raw) {
+          adminConfig = { ...adminConfig, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById("admin-login-error").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+      const modal = document.getElementById("admin-login-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("admin-pin-input").focus(), 50);
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById("admin-login-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const inputPin = document.getElementById("admin-pin-input").value.trim();
+      const expectedPin = adminConfig.pin || "1234";
+      if (inputPin !== expectedPin) {
+        document.getElementById("admin-login-error").classList.remove("hidden");
+        return;
+      }
+
+      state.isAdmin = true;
+      closeAdminLoginModal();
+      applyRoleUI();
+      showToast("[관리자 : 이커머스 이은채] 권한으로 로그인되었습니다.", "success");
+    }
+
+    function logoutAdmin() {
+      state.isAdmin = false;
+      state.editTargets = false;
+      const toggleChk = document.getElementById("toggle-edit-targets");
+      if (toggleChk) toggleChk.checked = false;
+      applyRoleUI();
+      showToast("로그아웃되어 조회자 모드(읽기 전용)로 전환되었습니다.", "info");
+    }
+
+    function applyRoleUI() {
+      const isAdmin = state.isAdmin;
+
+      // Top Header Role Status Badge
+      const roleStatus = document.getElementById("badge-role-status");
+      if (isAdmin) {
+        roleStatus.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200";
+        roleStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span> 관리자 편집 모드 · 저장 준비됨`;
+      } else {
+        roleStatus.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        roleStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 조회자 모드 · 읽기 전용`;
+      }
+
+      // Header Right Controls
+      const viewerControls = document.getElementById("header-viewer-controls");
+      const adminControls = document.getElementById("header-admin-controls");
+      if (isAdmin) {
+        viewerControls.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        adminControls.classList.add("flex");
+      } else {
+        adminControls.classList.add("hidden");
+        adminControls.classList.remove("flex");
+        viewerControls.classList.remove("hidden");
+      }
+
+      // Sidebar Role Badge
+      const sidebarBadge = document.getElementById("sidebar-role-badge");
+      if (isAdmin) {
+        sidebarBadge.textContent = "관리자";
+        sidebarBadge.className = "px-2 py-0.5 text-[10px] font-semibold rounded-md bg-blue-50 text-blue-600 border border-blue-100";
+      } else {
+        sidebarBadge.textContent = "조회자";
+        sidebarBadge.className = "px-2 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+
+      // Banners & Action Buttons
+      const viewerBanner = document.getElementById("viewer-mode-banner");
+      const adminBanner = document.getElementById("admin-mode-banner");
+      const adminOnlyIds = [
+        "btn-save-week",
+        "btn-new-week",
+        "wrap-edit-targets",
+        "btn-hist-new",
+        "btn-hist-save",
+        "btn-hist-json-export",
+        "btn-hist-json-import",
+        "btn-reset-mapping"
+      ];
+
+      if (isAdmin) {
+        viewerBanner.classList.add("hidden");
+        adminBanner.classList.remove("hidden");
+        adminBanner.classList.add("flex");
+        adminOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove("hidden");
+        });
+        document.getElementById("table-role-desc").innerHTML =
+          `<strong>쇼핑라이브</strong> 금액 입력 시 <strong>오픈마켓(스마트스토어)</strong>에서 자동 차감됩니다. 수정 후 <strong>[현재 주차 저장]</strong> 및 상단 <strong>[GitHub 배포]</strong>로 실시간 반영하세요.`;
+      } else {
+        viewerBanner.classList.remove("hidden");
+        adminBanner.classList.add("hidden");
+        adminBanner.classList.remove("flex");
+        adminOnlyIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        document.getElementById("table-role-desc").innerHTML =
+          `조회자 모드에서는 수치를 확인할 수 있으며, 우측 <strong>[표 이미지 복사]</strong> 및 <strong>[이미지 저장 (.png)]</strong>로 공식 보고 양식을 받을 수 있습니다.`;
+      }
+
+      renderRow4Cells();
+      updateDashboard();
+      renderHistorySection();
+      if (state.activeView === "mapping") renderMappingRulesView();
+    }
+
+    function renderRow4Cells() {
+      const badge = document.getElementById("badge-row4-mode");
+      const c4Box = document.getElementById("td-c4-container");
+      const d4Box = document.getElementById("td-d4-container");
+
+      if (state.isAdmin) {
+        badge.textContent = "수기 입력";
+        badge.className = "px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-50 text-amber-700 border border-amber-200/70";
+
+        const c4Str = state.c4 === null ? "" : formatNumber(state.c4);
+        const d4Str = state.d4 === null ? "" : formatNumber(state.d4);
+
+        c4Box.innerHTML = `
+          <input
+            id="input-c4"
+            type="text"
+            inputmode="numeric"
+            value="${c4Str}"
+            placeholder="0 (공란)"
+            oninput="handleManualInput(this, 'c4')"
+            onfocus="this.select()"
+            class="w-36 text-right font-semibold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3 py-1.5 text-sm placeholder:text-slate-400 placeholder:font-normal focus:outline-none transition"
+            aria-label="쇼핑라이브 금주 실적 C4"
+          />
+        `;
+        d4Box.innerHTML = `
+          <input
+            id="input-d4"
+            type="text"
+            inputmode="numeric"
+            value="${d4Str}"
+            placeholder="0 (공란)"
+            oninput="handleManualInput(this, 'd4')"
+            onfocus="this.select()"
+            class="w-36 text-right font-semibold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-3 py-1.5 text-sm placeholder:text-slate-400 placeholder:font-normal focus:outline-none transition"
+            aria-label="쇼핑라이브 당월 누적 실적 D4"
+          />
+        `;
+      } else {
+        badge.textContent = "읽기 전용";
+        badge.className = "px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-500 border border-slate-200/70";
+        const c4Val = state.c4 === null || state.c4 === 0 ? "0" : formatNumber(state.c4);
+        const d4Val = state.d4 === null || state.d4 === 0 ? "0" : formatNumber(state.d4);
+        c4Box.innerHTML = `<span class="font-semibold ${state.c4 ? 'text-slate-900' : 'text-slate-400'}">${c4Val}</span>`;
+        d4Box.innerHTML = `<span class="font-semibold ${state.d4 ? 'text-slate-900' : 'text-slate-400'}">${d4Val}</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 3. CORE FORMATTING & FORMULA ENGINE
+    // =========================================================================
+    function formatNumber(num) {
+      return Math.round(Number(num) || 0).toLocaleString("ko-KR");
+    }
+
+    function formatIntegerPercent(ratio) {
+      if (!isFinite(ratio) || isNaN(ratio)) return "0%";
+      return Math.round(ratio * 100) + "%";
+    }
+
+    function parseFormattedNumber(str) {
+      if (typeof str === "number") return Math.round(str);
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^0-9-]/g, "");
+      const parsed = parseInt(cleaned, 10);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function computeReportMetrics() {
+      let rawSmartstoreWeekly = 0;
+      let rawSmartstoreMonthly = 0;
+      let c6 = 0, d6 = 0;
+      let c7 = 0, d7 = 0;
+      let c8 = 0, d8 = 0;
+      let c9 = 0, d9 = 0;
+      let excludedWeekly = 0;
+      let excludedMonthly = 0;
+
+      state.clients.forEach(c => {
+        const w = Number(c.weekly) || 0;
+        const m = Number(c.monthly) || 0;
+        switch (c.group) {
+          case "스마트스토어":
+            rawSmartstoreWeekly += w;
+            rawSmartstoreMonthly += m;
+            break;
+          case "종합몰":
+            c6 += w;
+            d6 += m;
+            break;
+          case "쿠팡":
+            c7 += w;
+            d7 += m;
+            break;
+          case "직판/홈페이지":
+            c8 += w;
+            d8 += m;
+            break;
+          case "오프라인(특판/할인점/매장)":
+            c9 += w;
+            d9 += m;
+            break;
+          default:
+            excludedWeekly += w;
+            excludedMonthly += m;
+            break;
+        }
+      });
+
+      const c4Num = state.c4 === null ? 0 : Number(state.c4) || 0;
+      const d4Num = state.d4 === null ? 0 : Number(state.d4) || 0;
+
+      // Mandatory Subtraction Rule: C5 = Smartstore Raw - C4, D5 = Smartstore Raw - D4
+      const c5 = rawSmartstoreWeekly - c4Num;
+      const d5 = rawSmartstoreMonthly - d4Num;
+
+      const e4 = Number(state.targets.e4) || 0;
+      const e5 = Number(state.targets.e5) || 0;
+      const e6 = Number(state.targets.e6) || 0;
+      const e7 = Number(state.targets.e7) || 0;
+      const e8 = Number(state.targets.e8) || 0;
+      const e9 = Number(state.targets.e9) || 0;
+
+      const f4 = e4 > 0 ? d4Num / e4 : 0;
+      const f5 = e5 > 0 ? d5 / e5 : 0;
+      const f6 = e6 > 0 ? d6 / e6 : 0;
+      const f7 = e7 > 0 ? d7 / e7 : 0;
+      const f8 = e8 > 0 ? d8 / e8 : 0;
+      const f9 = e9 > 0 ? d9 / e9 : 0;
+
+      const c10 = c4Num + c5 + c6 + c7 + c8 + c9;
+      const d10 = d4Num + d5 + d6 + d7 + d8 + d9;
+      const e10 = e4 + e5 + e6 + e7 + e8 + e9;
+      const f10 = e10 > 0 ? d10 / e10 : 0;
+
+      return {
+        rawSmartstoreWeekly,
+        rawSmartstoreMonthly,
+        c4Raw: state.c4,
+        d4Raw: state.d4,
+        c4: c4Num, d4: d4Num, e4, f4,
+        c5, d5, e5, f5,
+        c6, d6, e6, f6,
+        c7, d7, e7, f7,
+        c8, d8, e8, f8,
+        c9, d9, e9, f9,
+        c10, d10, e10, f10,
+        includedWeekly: c10,
+        includedMonthly: d10,
+        excludedWeekly,
+        excludedMonthly,
+        grandWeekly: c10 + excludedWeekly,
+        grandMonthly: d10 + excludedMonthly
+      };
+    }
+
+    // =========================================================================
+    // 4. OFF-SCREEN 2X RETINA CANVAS RENDERER (OFFICIAL REPORT IMAGE COPY)
+    // =========================================================================
+    function renderOfficialReportCanvas() {
+      const m = computeReportMetrics();
+      const dpr = 2;
+
+      const weights = [18.5, 24.0, 13.5, 13.5, 13.5];
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const tableW = 860;
+      const colWidths = weights.map(w => Math.round((w / totalWeight) * tableW));
+      colWidths[4] = tableW - (colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3]);
+
+      const hRow2 = 44;
+      const hRow3 = 28;
+      const hData = 44;
+      const hTotal = 36;
+      const tableH = hRow2 + hRow3 + hData * 6 + hTotal;
+
+      const pad = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = (tableW + pad * 2) * dpr;
+      canvas.height = (tableH + pad * 2) * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, tableW + pad * 2, tableH + pad * 2);
+
+      const colX = [pad];
+      for (let i = 0; i < colWidths.length; i++) {
+        colX.push(colX[i] + colWidths[i]);
+      }
+
+      const rowY = [pad, pad + hRow2, pad + hRow2 + hRow3];
+      for (let r = 0; r < 6; r++) {
+        rowY.push(rowY[2] + hData * (r + 1));
+      }
+      rowY.push(rowY[8] + hTotal);
+
+      function fillRectCell(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      function drawCenteredText(lines, x, y, w, h, isBold) {
+        ctx.fillStyle = "#000000";
+        ctx.font = `${isBold ? "700" : "400"} 15px "Malgun Gothic", "맑은 고딕", "Pretendard", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const lineList = Array.isArray(lines) ? lines : String(lines).split("\n");
+        const lineHeight = 19;
+        const totalTextH = lineList.length * lineHeight;
+        const startY = y + h / 2 - totalTextH / 2 + lineHeight / 2;
+
+        lineList.forEach((line, idx) => {
+          ctx.fillText(line, Math.round(x + w / 2), Math.round(startY + idx * lineHeight));
+        });
+      }
+
+      fillRectCell(colX[0], rowY[0], tableW, hRow2 + hRow3, "#FFF2CC");
+      for (let r = 0; r < 6; r++) {
+        const yTop = rowY[2 + r];
+        fillRectCell(colX[0], yTop, colWidths[0], hData, "#FFFFCC");
+        fillRectCell(colX[1], yTop, tableW - colWidths[0], hData, "#FFFFFF");
+      }
+      fillRectCell(colX[0], rowY[8], tableW, hTotal, "#D9D9D9");
+
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1;
+
+      for (let c = 1; c <= 4; c++) {
+        ctx.beginPath();
+        ctx.moveTo(colX[c] + 0.5, rowY[0]);
+        ctx.lineTo(colX[c] + 0.5, rowY[9]);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(colX[1], rowY[1] + 0.5);
+      ctx.lineTo(colX[4], rowY[1] + 0.5);
+      ctx.stroke();
+
+      // Double horizontal border along bottom of Row 3
+      ctx.beginPath();
+      ctx.moveTo(colX[0], rowY[2] - 1.5);
+      ctx.lineTo(colX[5], rowY[2] - 1.5);
+      ctx.moveTo(colX[0], rowY[2] + 1.5);
+      ctx.lineTo(colX[5], rowY[2] + 1.5);
+      ctx.stroke();
+
+      for (let r = 3; r <= 8; r++) {
+        ctx.beginPath();
+        ctx.moveTo(colX[0], rowY[r] + 0.5);
+        ctx.lineTo(colX[5], rowY[r] + 0.5);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad + 0.25, pad + 0.25, tableW - 0.5, tableH - 0.5);
+
+      const weekTitle = state.weekName.trim() || "2026년 12월 2주";
+      const weekRangeFormatted = state.weekRange.trim() ? `( ${state.weekRange.trim()} )` : "";
+      const c2Lines = weekRangeFormatted ? [weekTitle, weekRangeFormatted] : [weekTitle];
+      const monthTitle = state.monthlyLabel.trim() || "2026년 12월";
+
+      drawCenteredText("거래처그룹", colX[0], rowY[0], colWidths[0], hRow2 + hRow3, true);
+      drawCenteredText(c2Lines, colX[1], rowY[0], colWidths[1], hRow2, true);
+      drawCenteredText(monthTitle, colX[2], rowY[0], colWidths[2], hRow2, true);
+      drawCenteredText(monthTitle, colX[3], rowY[0], colWidths[3], hRow2, true);
+      drawCenteredText("목표달성률", colX[4], rowY[0], colWidths[4], hRow2 + hRow3, true);
+
+      drawCenteredText("실 적", colX[1], rowY[1], colWidths[1], hRow3, true);
+      drawCenteredText("누 적 실 적", colX[2], rowY[1], colWidths[2], hRow3, true);
+      drawCenteredText("목 표", colX[3], rowY[1], colWidths[3], hRow3, true);
+
+      const c4Display = !m.c4Raw ? "" : formatNumber(m.c4Raw);
+      const d4Display = !m.d4Raw ? "" : formatNumber(m.d4Raw);
+
+      const channelRows = [
+        { label: ["쇼핑라이브"], c: c4Display, d: d4Display, e: formatNumber(m.e4), f: formatIntegerPercent(m.f4) },
+        { label: ["오픈마켓", "(스마트스토어)"], c: formatNumber(m.c5), d: formatNumber(m.d5), e: formatNumber(m.e5), f: formatIntegerPercent(m.f5) },
+        { label: ["종합몰"], c: formatNumber(m.c6), d: formatNumber(m.d6), e: formatNumber(m.e6), f: formatIntegerPercent(m.f6) },
+        { label: ["쿠팡"], c: formatNumber(m.c7), d: formatNumber(m.d7), e: formatNumber(m.e7), f: formatIntegerPercent(m.f7) },
+        { label: ["직판/홈페이지"], c: formatNumber(m.c8), d: formatNumber(m.d8), e: formatNumber(m.e8), f: formatIntegerPercent(m.f8) },
+        { label: ["오프라인", "(특판/할인점/매장)"], c: formatNumber(m.c9), d: formatNumber(m.d9), e: formatNumber(m.e9), f: formatIntegerPercent(m.f9) }
+      ];
+
+      channelRows.forEach((row, idx) => {
+        const yTop = rowY[2 + idx];
+        drawCenteredText(row.label, colX[0], yTop, colWidths[0], hData, false);
+        if (row.c !== "") drawCenteredText(row.c, colX[1], yTop, colWidths[1], hData, false);
+        if (row.d !== "") drawCenteredText(row.d, colX[2], yTop, colWidths[2], hData, false);
+        drawCenteredText(row.e, colX[3], yTop, colWidths[3], hData, false);
+        drawCenteredText(row.f, colX[4], yTop, colWidths[4], hData, false);
+      });
+
+      drawCenteredText("총계", colX[0], rowY[8], colWidths[0], hTotal, true);
+      drawCenteredText(formatNumber(m.c10), colX[1], rowY[8], colWidths[1], hTotal, true);
+      drawCenteredText(formatNumber(m.d10), colX[2], rowY[8], colWidths[2], hTotal, true);
+      drawCenteredText(formatNumber(m.e10), colX[3], rowY[8], colWidths[3], hTotal, true);
+      drawCenteredText(formatIntegerPercent(m.f10), colX[4], rowY[8], colWidths[4], hTotal, true);
+
+      return canvas;
+    }
+
+    async function copyReportTableImage() {
+      const canvas = renderOfficialReportCanvas();
+      const dataUrl = canvas.toDataURL("image/png");
+
+      try {
+        if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+          throw new Error("Clipboard image API unavailable in sandbox");
+        }
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Blob creation failed"))), "image/png");
+        });
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        showToast("공식 양식 표 이미지가 클립보드에 복사되었습니다! (Ctrl+V로 바로 붙여넣기)", "success");
+      } catch (err) {
+        openImagePreviewModal(true, dataUrl);
+      }
+    }
+
+    function openImagePreviewModal(isFallback = false, preRenderedDataUrl = null) {
+      const dataUrl = preRenderedDataUrl || renderOfficialReportCanvas().toDataURL("image/png");
+      document.getElementById("rendered-report-img").src = dataUrl;
+      const notice = document.getElementById("image-sandbox-notice");
+      if (isFallback) notice.classList.remove("hidden");
+      else notice.classList.add("hidden");
+      const modal = document.getElementById("image-preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeImagePreviewModal() {
+      const modal = document.getElementById("image-preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function downloadReportTablePng() {
+      const canvas = renderOfficialReportCanvas();
+      const dataUrl = canvas.toDataURL("image/png");
+      const safeWeek = (state.weekName || "주간보고").replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `퍼핑_주간보고_매출표_${safeWeek}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`주간보고 매출표 이미지(${a.download})가 저장되었습니다.`, "success");
+    }
+
+    // =========================================================================
+    // 5. GITHUB REAL-TIME CODE DEPLOYMENT & SETTINGS
+    // =========================================================================
+    function buildDeployablePayload() {
+      // Ensure current active edits are included in the records list
+      const currentSnap = createSnapshotOfCurrentState();
+      const mergedRecords = [...savedWeeks];
+      const existingIdx = mergedRecords.findIndex(r => r.id === currentSnap.id);
+      if (existingIdx >= 0) mergedRecords[existingIdx] = currentSnap;
+      else mergedRecords.unshift(currentSnap);
+      mergedRecords.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+
+      return {
+        deployedAt: formatNowTimestamp(),
+        activeRecordId: currentSnap.id,
+        records: mergedRecords
+      };
+    }
+
+    function buildDeployableHtmlSource() {
+      const payload = buildDeployablePayload();
+      const serialized = JSON.stringify(payload, null, 2);
+      const docClone = document.documentElement.cloneNode(true);
+
+      // Reset transient modal visibility states in exported HTML so viewers start clean
+      ["admin-login-modal", "github-deploy-modal", "settings-modal", "image-preview-modal", "upload-modal", "confirm-modal"].forEach(id => {
+        const el = docClone.querySelector(`#${id}`);
+        if (el) {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+      const toastBox = docClone.querySelector("#toast-container");
+      if (toastBox) toastBox.innerHTML = "";
+
+      let htmlText = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const markerRegex = /\/\* __EMBEDDED_DATA_START__ \*\/[\s\S]*?\/\* __EMBEDDED_DATA_END__ \*\//;
+      const replacement = `/* __EMBEDDED_DATA_START__ */\n    const EMBEDDED_SALES_DATA = ${serialized};\n    /* __EMBEDDED_DATA_END__ */`;
+
+      if (markerRegex.test(htmlText)) {
+        htmlText = htmlText.replace(markerRegex, replacement);
+      }
+      return htmlText;
+    }
+
+    function openGithubDeployModal() {
+      if (!state.isAdmin) return;
+      const payload = buildDeployablePayload();
+      document.getElementById("deploy-payload-summary").textContent =
+        `• 활성 주차: ${state.weekName} / 총 ${payload.records.length}개 주차 데이터 코드 내장 준비 완료`;
+
+      const repoLabel = adminConfig.ghOwner && adminConfig.ghRepo
+        ? `${adminConfig.ghOwner}/${adminConfig.ghRepo}`
+        : "미설정 (⚙️ 설정 필요)";
+      document.getElementById("disp-gh-repo").textContent = repoLabel;
+      document.getElementById("disp-gh-branch").textContent = `${adminConfig.ghBranch || "main"} / ${adminConfig.ghPath || "index.html"}`;
+
+      const tokenEl = document.getElementById("disp-gh-token");
+      if (adminConfig.ghToken) {
+        tokenEl.textContent = "등록됨 (••••••••)";
+        tokenEl.className = "text-emerald-700";
+      } else {
+        tokenEl.textContent = "미등록";
+        tokenEl.className = "text-rose-600";
+      }
+
+      const statusBox = document.getElementById("github-push-status");
+      statusBox.classList.add("hidden");
+
+      const modal = document.getElementById("github-deploy-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGithubDeployModal() {
+      const modal = document.getElementById("github-deploy-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function pushToGithubRepository() {
+      if (!state.isAdmin) return;
+      const owner = (adminConfig.ghOwner || "").trim();
+      const repo = (adminConfig.ghRepo || "").trim();
+      const branch = (adminConfig.ghBranch || "main").trim();
+      const path = (adminConfig.ghPath || "index.html").trim();
+      const token = (adminConfig.ghToken || "").trim();
+
+      const statusBox = document.getElementById("github-push-status");
+      statusBox.classList.remove("hidden");
+
+      if (!owner || !repo || !token) {
+        statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900";
+        statusBox.innerHTML = `GitHub 저장소 정보(사용자명, 저장소명, Token)가 설정되지 않았습니다. 우측 상단 <strong>[저장소/토큰 설정 (⚙️)]</strong>을 먼저 입력하거나 아래 <strong>[배포용 최신 HTML 코드 전체 복사]</strong>를 이용해 주세요.`;
+        return;
+      }
+
+      const btn = document.getElementById("btn-push-github");
+      btn.disabled = true;
+      btn.textContent = "GitHub 배포 진행중...";
+
+      try {
+        statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-blue-50 border-blue-200 text-blue-900";
+        statusBox.textContent = "1/3. 최신 매출 내역이 내장된 HTML 코드를 빌드하는 중...";
+
+        const fullHtml = buildDeployableHtmlSource();
+        const utf8Bytes = new TextEncoder().encode(fullHtml);
+        let binaryStr = "";
+        for (let i = 0; i < utf8Bytes.length; i++) {
+          binaryStr += String.fromCharCode(utf8Bytes[i]);
+        }
+        const base64Content = btoa(binaryStr);
+
+        statusBox.textContent = `2/3. GitHub 저장소(${owner}/${repo})의 기존 파일 SHA를 조회하는 중...`;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        let existingSha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const fileMeta = await getRes.json();
+          existingSha = fileMeta.sha;
+        } else if (getRes.status !== 404) {
+          const errJson = await getRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `GitHub 조회 오류 (${getRes.status})`);
+        }
+
+        statusBox.textContent = "3/3. 최신 코드를 GitHub 브랜치로 커밋 푸시하는 중...";
+        const commitMessage = document.getElementById("deploy-commit-msg").value.trim() || `chore: 주간보고 매출 업데이트 (${state.weekName})`;
+        const putBody = {
+          message: commitMessage,
+          content: base64Content,
+          branch
+        };
+        if (existingSha) putBody.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `GitHub 푸시 실패 (${putRes.status})`);
+        }
+
+        const result = await putRes.json();
+        const pagesUrl = `https://${owner}.github.io/${repo}/`;
+        statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1";
+        statusBox.innerHTML = `
+          <div class="font-bold">✓ GitHub 실시간 배포가 완료되었습니다! (약 30초~1분 내 조회자 페이지 반영)</div>
+          <div>• 커밋 SHA: <code>${(result.commit?.sha || "").slice(0, 7)}</code></div>
+          <div>• 조회자 공유 URL: <a href="${pagesUrl}" target="_blank" rel="noopener" class="underline font-bold text-blue-700">${pagesUrl}</a></div>
+        `;
+        document.getElementById("deploy-timestamp-note").textContent = `최종 배포 기준: ${formatNowTimestamp()}`;
+        showToast("GitHub 저장소로 최신 코드 배포가 완료되었습니다!", "success");
+      } catch (err) {
+        statusBox.className = "p-3.5 rounded-xl text-xs font-medium border bg-rose-50 border-rose-200 text-rose-900";
+        statusBox.textContent = `배포 실패: ${err.message}`;
+        showToast(`GitHub 배포 실패: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "GitHub 저장소로 즉시 배포";
+      }
+    }
+
+    function copyDeployableHtmlCode() {
+      const fullHtml = buildDeployableHtmlSource();
+      const ta = document.createElement("textarea");
+      ta.value = fullHtml;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("최신 매출이 내장된 전체 HTML 코드가 클립보드에 복사되었습니다!", "success");
+      } catch (e) {
+        showToast("코드 복사에 실패했습니다. [index.html 파일 다운로드]를 이용해 주세요.", "error");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function downloadDeployableIndexHtml() {
+      const fullHtml = buildDeployableHtmlSource();
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("GitHub 배포용 index.html 파일이 다운로드되었습니다.", "success");
+    }
+
+    function openSettingsModal() {
+      if (!state.isAdmin) return;
+      document.getElementById("set-gh-owner").value = adminConfig.ghOwner || "";
+      document.getElementById("set-gh-repo").value = adminConfig.ghRepo || "";
+      document.getElementById("set-gh-branch").value = adminConfig.ghBranch || "main";
+      document.getElementById("set-gh-path").value = adminConfig.ghPath || "index.html";
+      document.getElementById("set-gh-token").value = adminConfig.ghToken || "";
+      document.getElementById("set-new-pin").value = "";
+
+      const modal = document.getElementById("settings-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveAdminSettings() {
+      adminConfig.ghOwner = document.getElementById("set-gh-owner").value.trim();
+      adminConfig.ghRepo = document.getElementById("set-gh-repo").value.trim();
+      adminConfig.ghBranch = document.getElementById("set-gh-branch").value.trim() || "main";
+      adminConfig.ghPath = document.getElementById("set-gh-path").value.trim() || "index.html";
+      adminConfig.ghToken = document.getElementById("set-gh-token").value.trim();
+
+      const newPin = document.getElementById("set-new-pin").value.trim();
+      if (newPin) adminConfig.pin = newPin;
+
+      try {
+        localStorage.setItem(STORAGE_KEY_ADMIN_CFG, JSON.stringify(adminConfig));
+      } catch (e) {}
+
+      closeSettingsModal();
+      showToast("관리자 및 GitHub 저장소 설정이 저장되었습니다.", "success");
+    }
+
+    // =========================================================================
+    // 6. PERSISTENT WEEKLY STORAGE (EMBEDDED + LOCALSTORAGE SYNC)
+    // =========================================================================
+    function computeSortOrder(weekName, weekRange) {
+      const nums = `${weekName} ${weekRange}`.match(/\d+/g);
+      if (!nums || nums.length < 2) return Date.now();
+      const y = nums[0].length === 4 ? parseInt(nums[0], 10) : 2026;
+      const m = nums[0].length === 4 ? parseInt(nums[1], 10) : parseInt(nums[0], 10);
+      const w = nums[0].length === 4 ? (parseInt(nums[2] || "1", 10)) : parseInt(nums[1], 10);
+      return y * 10000 + m * 100 + w;
+    }
+
+    function sanitizeRecordId(weekName, weekRange) {
+      return `${weekName}_${weekRange}`.replace(/[^a-zA-Z0-9가-힣_-]/g, "_").replace(/_+/g, "_") || `week_${Date.now()}`;
+    }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function createSnapshotOfCurrentState() {
+      const weekName = state.weekName.trim() || "미지정 주차";
+      const weekRange = state.weekRange.trim() || "";
+      const monthlyLabel = state.monthlyLabel.trim() || "";
+      const m = computeReportMetrics();
+      const recId = sanitizeRecordId(weekName, weekRange);
+
+      return {
+        id: recId,
+        weekName,
+        weekRange,
+        monthlyLabel,
+        c4: state.c4,
+        d4: state.d4,
+        targets: { ...state.targets },
+        clients: JSON.parse(JSON.stringify(state.clients)),
+        customGroupMap: { ...state.customGroupMap },
+        summary: {
+          c4: m.c4, d4: m.d4,
+          c5: m.c5, d5: m.d5,
+          c6: m.c6, d6: m.d6,
+          c7: m.c7, d7: m.d7,
+          c8: m.c8, d8: m.d8,
+          c9: m.c9, d9: m.d9,
+          c10: m.c10, d10: m.d10,
+          e10: m.e10, f10: m.f10
+        },
+        updatedAt: formatNowTimestamp(),
+        sortOrder: computeSortOrder(weekName, weekRange)
+      };
+    }
+
+    function initSalesRecords() {
+      const embeddedRecords = Array.isArray(EMBEDDED_SALES_DATA?.records)
+        ? JSON.parse(JSON.stringify(EMBEDDED_SALES_DATA.records))
+        : [];
+
+      let merged = [...embeddedRecords];
+      try {
+        const localRaw = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (localRaw) {
+          const localRecords = JSON.parse(localRaw);
+          if (Array.isArray(localRecords)) {
+            localRecords.forEach(lr => {
+              const idx = merged.findIndex(r => r.id === lr.id);
+              if (idx >= 0) merged[idx] = lr;
+              else merged.push(lr);
+            });
+          }
+        }
+      } catch (e) {}
+
+      merged.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+      savedWeeks = merged;
+
+      if (EMBEDDED_SALES_DATA?.deployedAt) {
+        document.getElementById("deploy-timestamp-note").textContent = `최종 배포 기준: ${EMBEDDED_SALES_DATA.deployedAt}`;
+      }
+
+      const initialId = EMBEDDED_SALES_DATA?.activeRecordId || (savedWeeks[0] && savedWeeks[0].id);
+      if (initialId) {
+        loadWeekRecord(initialId, true);
+      }
+    }
+
+    function persistRecordsToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(savedWeeks));
+      } catch (e) {}
+    }
+
+    function saveCurrentWeekRecord() {
+      if (!state.isAdmin) return;
+      state.weekName = document.getElementById("input-week-name").value.trim() || "미지정 주차";
+      state.weekRange = document.getElementById("input-week-range").value.trim() || "";
+      state.monthlyLabel = document.getElementById("input-monthly-label").value.trim() || "";
+      syncPeriodLabels();
+
+      const record = createSnapshotOfCurrentState();
+      state.activeRecordId = record.id;
+
+      const existingIdx = savedWeeks.findIndex(w => w.id === record.id);
+      if (existingIdx >= 0) savedWeeks[existingIdx] = record;
+      else savedWeeks.unshift(record);
+      savedWeeks.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+
+      persistRecordsToLocalStorage();
+      renderHistorySection();
+      showToast(`[${record.weekName}] 주간 매출 내역이 저장되었습니다. 조회자에게 반영하려면 상단 [GitHub 배포]를 눌러주세요.`, "success");
+    }
+
+    function loadWeekRecord(recId, silent = false) {
+      const rec = savedWeeks.find(w => w.id === recId);
+      if (!rec) return;
+
+      state.activeRecordId = rec.id;
+      state.weekName = rec.weekName || "";
+      state.weekRange = rec.weekRange || "";
+      state.monthlyLabel = rec.monthlyLabel || "";
+      state.c4 = rec.c4 === undefined ? null : rec.c4;
+      state.d4 = rec.d4 === undefined ? null : rec.d4;
+      state.targets = { ...DEFAULT_TARGETS, ...(rec.targets || {}) };
+      state.clients = Array.isArray(rec.clients)
+        ? JSON.parse(JSON.stringify(rec.clients))
+        : JSON.parse(JSON.stringify(INITIAL_CLIENTS));
+      state.customGroupMap = rec.customGroupMap ? { ...rec.customGroupMap } : { ...CLIENT_GROUP_MAP };
+
+      document.getElementById("input-week-name").value = state.weekName;
+      document.getElementById("input-week-range").value = state.weekRange;
+      document.getElementById("input-monthly-label").value = state.monthlyLabel;
+
+      syncPeriodLabels();
+      renderRow4Cells();
+      updateDashboard();
+      renderHistorySection();
+      if (!silent) {
+        switchView("overview");
+        showToast(`[${state.weekName}] 데이터를 불러왔습니다.`, "info");
+      }
+    }
+
+    function startNewWeekEntry() {
+      if (!state.isAdmin) return;
+      const nextWeekNum = savedWeeks.length + 1;
+      state.activeRecordId = "";
+      state.weekName = `2026년 12월 ${nextWeekNum}주`;
+      state.weekRange = "";
+      state.c4 = null;
+      state.d4 = null;
+      state.clients = state.clients.map(c => ({ ...c, weekly: 0, monthly: 0 }));
+
+      document.getElementById("input-week-name").value = state.weekName;
+      document.getElementById("input-week-range").value = "";
+
+      syncPeriodLabels();
+      renderRow4Cells();
+      updateDashboard();
+      renderHistorySection();
+      switchView("overview");
+      openUploadModal();
+    }
+
+    function requestDeleteWeekRecord(event, recId, weekName) {
+      event.stopPropagation();
+      if (!state.isAdmin) return;
+      openConfirmModal(
+        "주차 매출 내역 삭제",
+        `[${weekName}] 저장 내역을 삭제하시겠습니까?`,
+        () => {
+          savedWeeks = savedWeeks.filter(w => w.id !== recId);
+          persistRecordsToLocalStorage();
+          renderHistorySection();
+          showToast(`[${weekName}] 내역이 삭제되었습니다.`, "info");
+        }
+      );
+    }
+
+    function renderHistorySection() {
+      const container = document.getElementById("history-cards-container");
+      const countBadge = document.getElementById("history-count-badge");
+      const sidebarCount = document.getElementById("sidebar-history-count");
+      const headerSelect = document.getElementById("header-week-selector");
+      const wowBadge = document.getElementById("wow-comparison-badge");
+      const trendSection = document.getElementById("weekly-trend-section");
+
+      countBadge.textContent = `총 ${savedWeeks.length}건`;
+      sidebarCount.textContent = String(savedWeeks.length);
+
+      headerSelect.innerHTML = savedWeeks.map(rec => {
+        const label = rec.weekRange ? `${rec.weekName} (${rec.weekRange})` : rec.weekName;
+        return `<option value="${escapeHtml(rec.id)}" ${rec.id === state.activeRecordId ? "selected" : ""}>${escapeHtml(label)}</option>`;
+      }).join("");
+      if (!savedWeeks.some(w => w.id === state.activeRecordId)) {
+        headerSelect.insertAdjacentHTML("afterbegin", `<option value="" selected>${escapeHtml(state.weekName)} (작성 중)</option>`);
+      }
+
+      if (savedWeeks.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">저장된 주간 매출 내역이 없습니다.</div>`;
+        trendSection.classList.add("hidden");
+        wowBadge.classList.add("hidden");
+        return;
+      }
+
+      container.innerHTML = savedWeeks.map(rec => {
+        const isSelected = rec.id === state.activeRecordId;
+        const s = rec.summary || {};
+        const ratePct = s.f10 !== undefined ? Math.round(s.f10 * 100) + "%" : "0%";
+        const borderCls = isSelected
+          ? "border-2 border-blue-600 bg-blue-50/30 shadow-xs"
+          : "border border-slate-200 bg-white hover:border-blue-400 transition";
+
+        const deleteBtnHtml = state.isAdmin
+          ? `<button onclick="requestDeleteWeekRecord(event, '${escapeHtml(rec.id)}', '${escapeHtml(rec.weekName)}')" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg cursor-pointer" title="삭제">✕</button>`
+          : "";
+
+        return `
+          <div onclick="loadWeekRecord('${escapeHtml(rec.id)}')" class="rounded-2xl p-4 cursor-pointer flex flex-col justify-between ${borderCls}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-slate-900">${escapeHtml(rec.weekName)}</span>
+                    ${isSelected ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-600 text-white">현재 조회</span>' : ""}
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(rec.weekRange || rec.monthlyLabel)}</div>
+                </div>
+                ${deleteBtnHtml}
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5 text-xs tabular-nums">
+                <div class="flex justify-between"><span class="text-slate-500">금주 총 실적</span><span class="font-bold text-slate-900">${formatNumber(s.c10 || 0)}원</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">당월 누적 실적</span><span class="font-semibold text-blue-600">${formatNumber(s.d10 || 0)}원</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">목표달성률</span><span class="font-bold text-emerald-600">${ratePct}</span></div>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400 text-right">
+              저장: ${escapeHtml(rec.updatedAt || "")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (savedWeeks.length >= 2) {
+        trendSection.classList.remove("hidden");
+        const chronological = [...savedWeeks].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+        const latest = chronological[chronological.length - 1];
+        const prev = chronological[chronological.length - 2];
+        const diff = (latest.summary?.c10 || 0) - (prev.summary?.c10 || 0);
+        const diffPct = (prev.summary?.c10 || 0) > 0 ? ((diff / prev.summary.c10) * 100).toFixed(1) : "0.0";
+        const sign = diff >= 0 ? "+" : "";
+
+        wowBadge.classList.remove("hidden");
+        wowBadge.textContent = `전주 대비: ${sign}${formatNumber(diff)}원 (${sign}${diffPct}%)`;
+        document.getElementById("wow-summary-text").textContent =
+          `${prev.weekName} (${formatNumber(prev.summary?.c10 || 0)}원) → ${latest.weekName} (${formatNumber(latest.summary?.c10 || 0)}원)`;
+        renderWeeklyTrendChart(chronological);
+      } else {
+        trendSection.classList.add("hidden");
+        wowBadge.classList.add("hidden");
+      }
+    }
+
+    function renderWeeklyTrendChart(chronologicalWeeks) {
+      const ctx = document.getElementById("weeklyTrendChart").getContext("2d");
+      const labels = chronologicalWeeks.map(w => w.weekName);
+      const totalWeekly = chronologicalWeeks.map(w => +((w.summary?.c10 || 0) / 1000000).toFixed(2));
+      const smartstoreWeekly = chronologicalWeeks.map(w => +((w.summary?.c5 || 0) / 1000000).toFixed(2));
+      const coupangWeekly = chronologicalWeeks.map(w => +((w.summary?.c7 || 0) / 1000000).toFixed(2));
+
+      if (weeklyTrendChartInstance) {
+        weeklyTrendChartInstance.data.labels = labels;
+        weeklyTrendChartInstance.data.datasets[0].data = totalWeekly;
+        weeklyTrendChartInstance.data.datasets[1].data = smartstoreWeekly;
+        weeklyTrendChartInstance.data.datasets[2].data = coupangWeekly;
+        weeklyTrendChartInstance.update("none");
+        return;
+      }
+
+      weeklyTrendChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { type: "line", label: "금주 총 실적 (백만원)", data: totalWeekly, borderColor: "#0F172A", backgroundColor: "#0F172A", borderWidth: 2.5, tension: 0.25 },
+            { type: "bar", label: "스마트스토어 (백만원)", data: smartstoreWeekly, backgroundColor: "#2563EB", borderRadius: 6 },
+            { type: "bar", label: "쿠팡 (백만원)", data: coupangWeekly, backgroundColor: "#0D9488", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Pretendard", size: 11 } } } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: "#F1F5F9" }, ticks: { callback: v => v + "M" } }
+          }
+        }
+      });
+    }
+
+    function exportHistoryCsv() {
+      if (savedWeeks.length === 0) return;
+      const headers = ["주차명", "기간", "기준월", "쇼핑라이브", "스마트스토어", "종합몰", "쿠팡", "직판/홈페이지", "오프라인", "금주총계", "당월누적총계", "당월목표총계", "목표달성률", "저장일시"];
+      const rows = savedWeeks.map(rec => {
+        const s = rec.summary || {};
+        return [
+          rec.weekName, rec.weekRange, rec.monthlyLabel,
+          s.c4 || 0, s.c5 || 0, s.c6 || 0, s.c7 || 0, s.c8 || 0, s.c9 || 0, s.c10 || 0,
+          s.d10 || 0, s.e10 || 0, s.f10 ? Math.round(s.f10 * 100) + "%" : "0%", rec.updatedAt || ""
+        ].join(",");
+      });
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `퍼핑_주간보고_매출_히스토리_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportHistoryJson() {
+      if (!state.isAdmin) return;
+      const blob = new Blob([JSON.stringify({ exportedAt: formatNowTimestamp(), records: savedWeeks }, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `퍼핑_주간매출_전체백업_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function importHistoryJson(event) {
+      if (!state.isAdmin) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const records = Array.isArray(parsed) ? parsed : parsed.records;
+        if (!Array.isArray(records)) throw new Error("유효하지 않은 백업 파일입니다.");
+        for (const rec of records) {
+          if (!rec.id) continue;
+          const idx = savedWeeks.findIndex(w => w.id === rec.id);
+          if (idx >= 0) savedWeeks[idx] = rec;
+          else savedWeeks.push(rec);
+        }
+        savedWeeks.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+        persistRecordsToLocalStorage();
+        renderHistorySection();
+        showToast(`${records.length}건의 주차 데이터를 복원했습니다.`, "success");
+      } catch (err) {
+        showToast(`복원 실패: ${err.message}`, "error");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION, UI UPDATES, CHARTS & MAPPING MANAGEMENT
+    // =========================================================================
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const views = ["overview", "history", "clients", "mapping"];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          el.classList.remove("hidden");
+          nav.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#0F172A] text-white shadow-xs transition cursor-pointer";
+        } else {
+          el.classList.add("hidden");
+          nav.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        }
+      });
+
+      if (viewName === "mapping") renderMappingRulesView();
+
+      const meta = {
+        overview: {
+          title: "주간 매출 현황",
+          sub: "퍼핑 브랜드 주간·당월 누적 매출 집계 및 공식 보고 이미지 생성 현황"
+        },
+        history: {
+          title: "주차별 히스토리 · 추이",
+          sub: "주차별 저장 내역 조회·비교 및 매출 추이 분석"
+        },
+        clients: {
+          title: "거래처별 상세 내역",
+          sub: "이카운트 원본 거래처별 공급가액 및 반영/제외 대사 검증"
+        },
+        mapping: {
+          title: "매핑 규칙 · 제외 내역",
+          sub: "A열 거래처 텍스트 정확 일치 기준 채널 매핑 규칙"
+        }
+      };
+      const cur = meta[viewName] || meta.overview;
+      document.getElementById("page-main-title").textContent = cur.title;
+      document.getElementById("page-main-subtitle").textContent = cur.sub;
+
+      const sidebar = document.getElementById("app-sidebar");
+      const backdrop = document.getElementById("mobile-sidebar-backdrop");
+      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 1024) {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById("app-sidebar");
+      const backdrop = document.getElementById("mobile-sidebar-backdrop");
+      sidebar.classList.toggle("-translate-x-full");
+      backdrop.classList.toggle("hidden");
+    }
+
+    function handleManualInput(inputEl, field) {
+      if (!state.isAdmin) return;
+      const raw = inputEl.value.trim();
+      if (raw === "") {
+        state[field] = null;
+        inputEl.value = "";
+      } else {
+        const val = Math.max(0, parseFormattedNumber(raw));
+        state[field] = val;
+        inputEl.value = formatNumber(val);
+      }
+      updateDashboard();
+    }
+
+    function syncPeriodLabels() {
+      state.weekName = document.getElementById("input-week-name").value;
+      state.weekRange = document.getElementById("input-week-range").value;
+      state.monthlyLabel = document.getElementById("input-monthly-label").value;
+      state.weeklyLabel = state.weekRange ? `${state.weekName} ( ${state.weekRange} )` : state.weekName;
+
+      document.getElementById("th-c2-label").textContent = state.weeklyLabel;
+      document.getElementById("th-d2-label").textContent = state.monthlyLabel;
+      document.getElementById("th-e2-label").textContent = state.monthlyLabel;
+      document.getElementById("kpi-weekly-sub").textContent = `${state.weeklyLabel} 기준`;
+      document.getElementById("kpi-monthly-sub").textContent = `${state.monthlyLabel} 누적 실적`;
+    }
+
+    function toggleTargetEditing() {
+      if (!state.isAdmin) return;
+      state.editTargets = document.getElementById("toggle-edit-targets").checked;
+      updateDashboard();
+    }
+
+    function handleTargetChange(key, valueStr) {
+      if (!state.isAdmin) return;
+      state.targets[key] = Math.max(0, parseFormattedNumber(valueStr));
+      updateDashboard();
+    }
+
+    function renderTargetCell(cellId, key, val) {
+      const cell = document.getElementById(cellId);
+      if (state.isAdmin && state.editTargets) {
+        cell.innerHTML = `<input type="text" inputmode="numeric" value="${formatNumber(val)}" onchange="handleTargetChange('${key}', this.value)" class="w-32 text-right font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1 focus:outline-none focus:border-blue-500" />`;
+      } else {
+        cell.textContent = formatNumber(val);
+      }
+    }
+
+    function updateDashboard() {
+      const m = computeReportMetrics();
+
+      document.getElementById("kpi-weekly-total").textContent = formatNumber(m.c10);
+      document.getElementById("kpi-monthly-total").textContent = formatNumber(m.d10);
+      document.getElementById("kpi-target-total").textContent = formatNumber(m.e10);
+
+      const remaining = Math.max(0, m.e10 - m.d10);
+      document.getElementById("kpi-remaining-sub").textContent =
+        m.d10 >= m.e10 ? `목표 초과 달성 +${formatNumber(m.d10 - m.e10)}원` : `목표 잔여액 ${formatNumber(remaining)}원`;
+
+      const pctText = formatIntegerPercent(m.f10);
+      document.getElementById("kpi-achievement-rate").textContent = pctText;
+      document.getElementById("kpi-achievement-exact").textContent = `(${(m.f10 * 100).toFixed(1)}%)`;
+      document.getElementById("kpi-achievement-pill").textContent = `달성률 ${pctText}`;
+      document.getElementById("kpi-achievement-bar").style.width = `${Math.min(100, Math.max(0, m.f10 * 100))}%`;
+
+      const liveBadge = document.getElementById("kpi-live-badge");
+      if (m.c4 > 0 || m.d4 > 0) {
+        liveBadge.textContent = "쇼핑라이브 차감 적용중";
+        liveBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700";
+      } else {
+        liveBadge.textContent = "쇼핑라이브 미입력";
+        liveBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700";
+      }
+
+      document.getElementById("smartstore-diff-status").textContent =
+        `차감액: 금주 ${formatNumber(m.c4)}원 / 당월 ${formatNumber(m.d4)}원`;
+
+      const c5El = document.getElementById("cell-c5");
+      const d5El = document.getElementById("cell-d5");
+      c5El.textContent = formatNumber(m.c5);
+      d5El.textContent = formatNumber(m.d5);
+      c5El.className = m.c5 < 0 ? "font-bold text-rose-600" : "font-semibold text-slate-900";
+      d5El.className = m.d5 < 0 ? "font-bold text-rose-600" : "font-semibold text-slate-900";
+
+      document.getElementById("sub-c5").textContent = `원본 ${formatNumber(m.rawSmartstoreWeekly)} - ${formatNumber(m.c4)}`;
+      document.getElementById("sub-d5").textContent = `원본 ${formatNumber(m.rawSmartstoreMonthly)} - ${formatNumber(m.d4)}`;
+
+      document.getElementById("cell-c6").textContent = formatNumber(m.c6);
+      document.getElementById("cell-d6").textContent = formatNumber(m.d6);
+      document.getElementById("cell-c7").textContent = formatNumber(m.c7);
+      document.getElementById("cell-d7").textContent = formatNumber(m.d7);
+      document.getElementById("cell-c8").textContent = formatNumber(m.c8);
+      document.getElementById("cell-d8").textContent = formatNumber(m.d8);
+      document.getElementById("cell-c9").textContent = formatNumber(m.c9);
+      document.getElementById("cell-d9").textContent = formatNumber(m.d9);
+
+      renderTargetCell("cell-e4", "e4", m.e4);
+      renderTargetCell("cell-e5", "e5", m.e5);
+      renderTargetCell("cell-e6", "e6", m.e6);
+      renderTargetCell("cell-e7", "e7", m.e7);
+      renderTargetCell("cell-e8", "e8", m.e8);
+      renderTargetCell("cell-e9", "e9", m.e9);
+
+      [
+        { idx: 4, rate: m.f4 },
+        { idx: 5, rate: m.f5 },
+        { idx: 6, rate: m.f6 },
+        { idx: 7, rate: m.f7 },
+        { idx: 8, rate: m.f8 },
+        { idx: 9, rate: m.f9 }
+      ].forEach(({ idx, rate }) => {
+        document.getElementById(`cell-f${idx}`).textContent = formatIntegerPercent(rate);
+        const bar = document.getElementById(`bar-f${idx}`);
+        if (bar) bar.style.width = `${Math.min(100, Math.max(0, rate * 100))}%`;
+      });
+
+      document.getElementById("cell-c10").textContent = formatNumber(m.c10);
+      document.getElementById("cell-d10").textContent = formatNumber(m.d10);
+      document.getElementById("cell-e10").textContent = formatNumber(m.e10);
+      document.getElementById("cell-f10").textContent = formatIntegerPercent(m.f10);
+
+      document.getElementById("recon-included").textContent =
+        `금주 ${formatNumber(m.includedWeekly)}원 / 당월 ${formatNumber(m.includedMonthly)}원`;
+      document.getElementById("recon-excluded").textContent =
+        `금주 ${formatNumber(m.excludedWeekly)}원 / 당월 ${formatNumber(m.excludedMonthly)}원`;
+      document.getElementById("recon-grand-total").textContent =
+        `✓ 원본 총합계 검증: 금주 ${formatNumber(m.grandWeekly)}원 / 당월 ${formatNumber(m.grandMonthly)}원 일치`;
+
+      updateCharts(m);
+      renderClientMappingSection();
+    }
+
+    function setShareChartMode(mode) {
+      state.shareChartMode = mode;
+      const btnW = document.getElementById("btn-share-weekly");
+      const btnM = document.getElementById("btn-share-monthly");
+      if (mode === "weekly") {
+        btnW.className = "px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs transition cursor-pointer";
+        btnM.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("share-chart-subtitle").textContent = "금주 실적(C4:C9) 비중";
+      } else {
+        btnM.className = "px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold shadow-2xs transition cursor-pointer";
+        btnW.className = "px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("share-chart-subtitle").textContent = "당월 누적 실적(D4:D9) 비중";
+      }
+      updateCharts(computeReportMetrics());
+    }
+
+    function updateCharts(m) {
+      const labels = ["쇼핑라이브", "스마트스토어", "종합몰", "쿠팡", "직판/홈페이지", "오프라인"];
+      const actualMonthlyMillions = [m.d4, m.d5, m.d6, m.d7, m.d8, m.d9].map(v => +(v / 1000000).toFixed(2));
+      const targetMonthlyMillions = [m.e4, m.e5, m.e6, m.e7, m.e8, m.e9].map(v => +(v / 1000000).toFixed(2));
+
+      const ctx1 = document.getElementById("targetVsActualChart").getContext("2d");
+      if (targetVsActualChartInstance) {
+        targetVsActualChartInstance.data.datasets[0].data = actualMonthlyMillions;
+        targetVsActualChartInstance.data.datasets[1].data = targetMonthlyMillions;
+        targetVsActualChartInstance.update("none");
+      } else {
+        targetVsActualChartInstance = new Chart(ctx1, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "당월 누적실적 (백만원)", data: actualMonthlyMillions, backgroundColor: "#2563EB", borderRadius: 6, barPercentage: 0.7 },
+              { label: "당월 목표 (백만원)", data: targetMonthlyMillions, backgroundColor: "#E2E8F0", borderRadius: 6, barPercentage: 0.7 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { family: "Pretendard", size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { family: "Pretendard", size: 11 } } },
+              y: { beginAtZero: true, grid: { color: "#F1F5F9" }, ticks: { font: { family: "Pretendard", size: 11 }, callback: val => val + "M" } }
+            }
+          }
+        });
+      }
+
+      const shareValues = state.shareChartMode === "weekly"
+        ? [m.c4, m.c5, m.c6, m.c7, m.c8, m.c9].map(v => Math.max(0, v))
+        : [m.d4, m.d5, m.d6, m.d7, m.d8, m.d9].map(v => Math.max(0, v));
+
+      const ctx2 = document.getElementById("channelShareChart").getContext("2d");
+      if (channelShareChartInstance) {
+        channelShareChartInstance.data.datasets[0].data = shareValues;
+        channelShareChartInstance.update("none");
+      } else {
+        channelShareChartInstance = new Chart(ctx2, {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [
+              {
+                data: shareValues,
+                backgroundColor: ["#F59E0B", "#2563EB", "#0EA5E9", "#14B8A6", "#6366F1", "#94A3B8"],
+                borderWidth: 2,
+                borderColor: "#FFFFFF"
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+            plugins: {
+              legend: { position: "right", labels: { boxWidth: 12, padding: 12, font: { family: "Pretendard", size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function getGroupBadgeHtml(group) {
+      const styles = {
+        "스마트스토어": "bg-blue-50 text-blue-700 border-blue-200",
+        "종합몰": "bg-sky-50 text-sky-700 border-sky-200",
+        "쿠팡": "bg-teal-50 text-teal-700 border-teal-200",
+        "직판/홈페이지": "bg-indigo-50 text-indigo-700 border-indigo-200",
+        "오프라인(특판/할인점/매장)": "bg-slate-100 text-slate-700 border-slate-200",
+        "삭제": "bg-rose-50 text-rose-700 border-rose-200"
+      };
+      const cls = styles[group] || "bg-slate-100 text-slate-700 border-slate-200";
+      const label = group === "삭제" ? "삭제 (보고서 제외)" : group;
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${cls}">${label}</span>`;
+    }
+
+    function setFilter(filterName) {
+      state.activeFilter = filterName;
+      renderClientMappingSection();
+    }
+
+    function renderClientMappingSection() {
+      const categories = ["전체", "스마트스토어", "종합몰", "쿠팡", "직판/홈페이지", "오프라인(특판/할인점/매장)", "삭제"];
+      const counts = { "전체": state.clients.length };
+      categories.slice(1).forEach(cat => {
+        counts[cat] = state.clients.filter(c => c.group === cat).length;
+      });
+
+      document.getElementById("client-count-badge").textContent = `총 ${state.clients.length}개 거래처`;
+      document.getElementById("sidebar-client-count").textContent = String(state.clients.length);
+
+      const pillsContainer = document.getElementById("filter-pills");
+      pillsContainer.innerHTML = categories.map(cat => {
+        const isActive = state.activeFilter === cat;
+        const shortLabel = cat === "오프라인(특판/할인점/매장)" ? "오프라인" : (cat === "삭제" ? "삭제(제외)" : cat);
+        const activeCls = isActive
+          ? "bg-[#0F172A] text-white border-[#0F172A]"
+          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50";
+        return `<button onclick="setFilter('${cat}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${activeCls}">${shortLabel} (${counts[cat] || 0})</button>`;
+      }).join("");
+
+      const filtered = state.activeFilter === "전체"
+        ? state.clients
+        : state.clients.filter(c => c.group === state.activeFilter);
+
+      const tbody = document.getElementById("client-mapping-tbody");
+      tbody.innerHTML = filtered.map((client, idx) => {
+        const isExcluded = client.group === "삭제";
+        const rowCls = isExcluded ? "bg-rose-50/20 text-slate-400" : "hover:bg-slate-50 text-slate-800";
+        return `
+          <tr class="${rowCls}">
+            <td class="py-3 px-6 text-center text-slate-400 font-mono text-xs">${idx + 1}</td>
+            <td class="py-3 px-4 font-semibold ${isExcluded ? 'line-through decoration-rose-300' : ''}">${escapeHtml(client.name)}</td>
+            <td class="py-3 px-4">${getGroupBadgeHtml(client.group)}</td>
+            <td class="py-3 px-4 text-right font-semibold">${formatNumber(client.weekly)}</td>
+            <td class="py-3 px-6 text-right font-semibold">${formatNumber(client.monthly)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMappingRulesView() {
+      const tbody = document.getElementById("mapping-rules-tbody");
+      const entries = Object.entries(state.customGroupMap);
+      const groups = ["스마트스토어", "종합몰", "쿠팡", "직판/홈페이지", "오프라인(특판/할인점/매장)", "삭제"];
+
+      tbody.innerHTML = entries.map(([clientName, groupName], idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-6 text-center text-slate-400 font-mono text-xs">${idx + 1}</td>
+          <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(clientName)}</td>
+          <td class="py-2.5 px-6">
+            ${
+              state.isAdmin
+                ? `<select onchange="updateClientMappingRule('${escapeHtml(clientName)}', this.value)" class="w-full px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-blue-500">
+                    ${groups.map(g => `<option value="${g}" ${g === groupName ? "selected" : ""}>${g === "삭제" ? "삭제 (보고서 제외)" : g}</option>`).join("")}
+                  </select>`
+                : getGroupBadgeHtml(groupName)
+            }
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateClientMappingRule(clientName, newGroup) {
+      if (!state.isAdmin) return;
+      state.customGroupMap[clientName] = newGroup;
+      state.clients.forEach(c => {
+        if (c.name === clientName) c.group = newGroup;
+      });
+      updateDashboard();
+      showToast(`[${clientName}] 매핑이 '${newGroup}'(으)로 변경되었습니다.`, "info");
+    }
+
+    function resetDefaultMappings() {
+      if (!state.isAdmin) return;
+      state.customGroupMap = { ...CLIENT_GROUP_MAP };
+      state.clients.forEach(c => {
+        if (CLIENT_GROUP_MAP[c.name]) c.group = CLIENT_GROUP_MAP[c.name];
+      });
+      renderMappingRulesView();
+      updateDashboard();
+      showToast("기본 21개 거래처 매핑 규칙으로 초기화되었습니다.", "success");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 8. ECOUNT EXCEL (.XLSX) PARSER & UPLOAD MODAL (ADMIN ONLY)
+    // =========================================================================
+    function openUploadModal() {
+      if (!state.isAdmin) return;
+      const modal = document.getElementById("upload-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeUploadModal() {
+      const modal = document.getElementById("upload-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function parseEcountWorkbook(arrayBuffer) {
+      const wb = XLSX.read(arrayBuffer, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+      let periodText = "";
+      const clientTotals = new Map();
+      let headerRowIdx = -1, clientColIdx = 0, itemColIdx = 1, supplyColIdx = 5;
+
+      for (let r = 0; r < Math.min(15, rows.length); r++) {
+        const rowStr = rows[r].map(c => String(c).trim());
+        if (rowStr.some(c => c.includes("기간 :"))) {
+          periodText = rowStr.find(c => c.includes("기간 :")).replace("기간 :", "").trim();
+        }
+        const cIdx = rowStr.findIndex(c => c === "거래처명");
+        const sIdx = rowStr.findIndex(c => c === "공급가액");
+        if (cIdx !== -1 && sIdx !== -1) {
+          headerRowIdx = r;
+          clientColIdx = cIdx;
+          const iIdx = rowStr.findIndex(c => c === "품목명");
+          if (iIdx !== -1) itemColIdx = iIdx;
+          supplyColIdx = sIdx;
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) {
+        throw new Error("이카운트 판매현황집계 양식('거래처명', '공급가액' 열)을 찾을 수 없습니다.");
+      }
+
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const clientName = String(row[clientColIdx] ?? "").trim();
+        const itemName = String(row[itemColIdx] ?? "").trim();
+        if (!clientName) continue;
+        if (clientName === "총합계" || clientName.endsWith(" 계") || /^\d{4}\/\d{2}\s*계$/.test(clientName) || itemName === "") {
+          continue;
+        }
+        const supplyVal = typeof row[supplyColIdx] === "number" ? row[supplyColIdx] : parseFormattedNumber(row[supplyColIdx]);
+        clientTotals.set(clientName, (clientTotals.get(clientName) || 0) + supplyVal);
+      }
+
+      return { periodText, clientTotals };
+    }
+
+    async function handleExcelFileSelect() {
+      const weeklyInput = document.getElementById("file-weekly");
+      const monthlyInput = document.getElementById("file-monthly");
+      const applyBtn = document.getElementById("btn-apply-upload");
+
+      if (weeklyInput.files[0]) document.getElementById("status-file-weekly").textContent = `선택됨: ${weeklyInput.files[0].name}`;
+      if (monthlyInput.files[0]) document.getElementById("status-file-monthly").textContent = `선택됨: ${monthlyInput.files[0].name}`;
+
+      if (!weeklyInput.files[0] || !monthlyInput.files[0]) {
+        applyBtn.disabled = true;
+        return;
+      }
+
+      try {
+        const [weeklyBuf, monthlyBuf] = await Promise.all([weeklyInput.files[0].arrayBuffer(), monthlyInput.files[0].arrayBuffer()]);
+        const weeklyParsed = parseEcountWorkbook(weeklyBuf);
+        const monthlyParsed = parseEcountWorkbook(monthlyBuf);
+
+        pendingUploadMeta = { weeklyPeriod: weeklyParsed.periodText, monthlyPeriod: monthlyParsed.periodText };
+        const allNames = new Set([...weeklyParsed.clientTotals.keys(), ...monthlyParsed.clientTotals.keys()]);
+        const merged = [];
+        const unmapped = [];
+
+        allNames.forEach(name => {
+          const wVal = weeklyParsed.clientTotals.get(name) || 0;
+          const mVal = monthlyParsed.clientTotals.get(name) || 0;
+          const mappedGroup = state.customGroupMap[name];
+          if (mappedGroup) {
+            merged.push({ name, group: mappedGroup, weekly: wVal, monthly: mVal });
+          } else {
+            merged.push({ name, group: "삭제", weekly: wVal, monthly: mVal });
+            unmapped.push({ name, weekly: wVal, monthly: mVal });
+          }
+        });
+
+        merged.sort((a, b) => b.monthly - a.monthly);
+        pendingUploadClients = merged;
+
+        const unmappedBox = document.getElementById("unmapped-clients-box");
+        const unmappedList = document.getElementById("unmapped-clients-list");
+        if (unmapped.length > 0) {
+          unmappedBox.classList.remove("hidden");
+          unmappedList.innerHTML = unmapped.map(u => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-amber-200 text-xs">
+              <div>
+                <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
+                <div class="text-slate-500 tabular-nums">금주: ${formatNumber(u.weekly)}원 / 당월: ${formatNumber(u.monthly)}원</div>
+              </div>
+              <select onchange="assignNewClientGroup('${escapeHtml(u.name)}', this.value)" class="border border-slate-300 rounded-xl px-2.5 py-1.5 font-semibold text-slate-800 bg-slate-50">
+                <option value="삭제" selected>삭제 (보고서 제외)</option>
+                <option value="스마트스토어">오픈마켓(스마트스토어)</option>
+                <option value="종합몰">종합몰</option>
+                <option value="쿠팡">쿠팡</option>
+                <option value="직판/홈페이지">직판/홈페이지</option>
+                <option value="오프라인(특판/할인점/매장)">오프라인(특판/할인점/매장)</option>
+              </select>
+            </div>
+          `).join("");
+        } else {
+          unmappedBox.classList.add("hidden");
+        }
+
+        applyBtn.disabled = false;
+        showToast("파일 분석이 완료되었습니다. [대시보드에 반영하기]를 눌러주세요.", "info");
+      } catch (err) {
+        applyBtn.disabled = true;
+        showToast(`파일 읽기 오류: ${err.message}`, "error");
+      }
+    }
+
+    function assignNewClientGroup(clientName, groupName) {
+      state.customGroupMap[clientName] = groupName;
+      if (pendingUploadClients) {
+        const target = pendingUploadClients.find(c => c.name === clientName);
+        if (target) target.group = groupName;
+      }
+    }
+
+    function applyUploadedData() {
+      if (!pendingUploadClients || !state.isAdmin) return;
+      state.clients = pendingUploadClients;
+      if (pendingUploadMeta.weeklyPeriod) document.getElementById("input-week-range").value = pendingUploadMeta.weeklyPeriod;
+      if (pendingUploadMeta.monthlyPeriod) {
+        const ymMatch = pendingUploadMeta.monthlyPeriod.match(/^(\d{4})\/(\d{2})/);
+        if (ymMatch) document.getElementById("input-monthly-label").value = `${ymMatch[1]}년 ${parseInt(ymMatch[2], 10)}월`;
+      }
+      syncPeriodLabels();
+      updateDashboard();
+      closeUploadModal();
+      showToast("이카운트 매출 데이터가 반영되었습니다. [현재 주차 저장] 후 [GitHub 배포]를 진행하세요.", "success");
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirm-modal-title").textContent = title;
+      document.getElementById("confirm-modal-message").textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal(confirmed) {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (confirmed && typeof confirmCallback === "function") confirmCallback();
+      confirmCallback = null;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-900 text-white border-emerald-700",
+        error: "bg-rose-900 text-white border-rose-700",
+        info: "bg-[#0F172A] text-white border-slate-700"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadAdminConfig();
+      initSalesRecords();
+      applyRoleUI();
+    });
+  </script>
+</body>
+</html>
